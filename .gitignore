@@ -31,6 +31,9 @@ site/node_modules/
 site/.next/
 site/.env.local
 
+# Worktrees
+.worktrees/
+
 # Development artifacts
 .superpowers/
 Media/

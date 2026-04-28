@@ -1,39 +1,87 @@
-"use client";
+import PanelHeader from "./studio/PanelHeader";
+import { PAIN_HEADLINE, PAIN_POINTS } from "@/lib/constants";
 
-import { motion } from "framer-motion";
-import Container from "./ui/Container";
-import SplitHeader from "./SplitHeader";
-import { PAIN_HEADLINE, PAIN_DESCRIPTION, PAIN_POINTS } from "@/lib/constants";
-import { fadeInUp } from "@/lib/animations";
+const SYMBOLS = ["▢", "?", "✕", "◌"];
 
 export default function PainSection() {
   return (
-    <section id="pain" className="py-20 sm:py-28">
-      <Container>
-        <SplitHeader headline={PAIN_HEADLINE} description={PAIN_DESCRIPTION} />
+    <section style={{ padding: "80px 56px", borderBottom: "1px solid #1A1A22" }}>
+      <div style={{ maxWidth: 1280, margin: "0 auto" }}>
+        <PanelHeader number="04" title="SIGNAL CHAIN" suffix={PAIN_HEADLINE.toLowerCase()} />
 
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-80px" }}
-          variants={fadeInUp}
-          className="overflow-hidden rounded-[10px] bg-border"
+        <h2
+          style={{
+            fontSize: 44,
+            fontWeight: 700,
+            letterSpacing: -1.5,
+            marginBottom: 40,
+            maxWidth: 700,
+            color: "#FAFAFA",
+          }}
         >
-          <div className="grid grid-cols-1 gap-px sm:grid-cols-2 lg:grid-cols-4">
-            {PAIN_POINTS.map((point) => (
-              <div key={point.title} className="bg-surface p-6">
-                <span className="text-2xl">{point.icon}</span>
-                <h3 className="mt-3 text-sm font-semibold text-heading-secondary">
-                  {point.title}
-                </h3>
-                <p className="mt-2 text-xs leading-relaxed text-body-muted">
-                  {point.description}
-                </p>
+          Every producer&rsquo;s daily<br />routing nightmare.
+        </h2>
+
+        <div className="grid" style={{ gridTemplateColumns: "repeat(4, 1fr)", gap: 12 }}>
+          {PAIN_POINTS.map((p, i) => (
+            <div
+              key={p.title}
+              style={{
+                background: "#11111A",
+                border: "1px solid #1E1E26",
+                borderRadius: 8,
+                padding: 22,
+                position: "relative",
+                overflow: "hidden",
+              }}
+            >
+              <div
+                style={{
+                  position: "absolute",
+                  top: 8,
+                  right: 10,
+                  fontSize: 9,
+                  color: "#3F3F46",
+                  letterSpacing: 1.5,
+                }}
+              >
+                0{i + 1}
               </div>
-            ))}
-          </div>
-        </motion.div>
-      </Container>
+              <div
+                style={{
+                  width: 36,
+                  height: 36,
+                  borderRadius: 6,
+                  background: "radial-gradient(circle at 30% 30%, #2A2A35, #0E0E13)",
+                  border: "1px solid #2A2A35",
+                  display: "grid",
+                  placeItems: "center",
+                  marginBottom: 16,
+                  color: "#F87171",
+                  fontSize: 18,
+                  fontFamily: "var(--font-mono)",
+                  boxShadow: "inset 0 0 8px rgba(248,113,113,.15)",
+                }}
+              >
+                {SYMBOLS[i] ?? "▢"}
+              </div>
+              <div
+                style={{
+                  fontSize: 15,
+                  fontWeight: 600,
+                  marginBottom: 8,
+                  color: "#E4E4E7",
+                }}
+              >
+                {p.title}
+              </div>
+              <div style={{ fontSize: 12, color: "#71717A", lineHeight: 1.6 }}>
+                {p.description}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
     </section>
   );
 }

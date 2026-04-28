@@ -282,7 +282,7 @@ export const ROADMAP_ITEMS: RoadmapItem[] = [
   {
     phase: "Later",
     description: "Collaboration features, Ableton Link integration",
-    opacity: "opacity-35",
+    opacity: "opacity-40",
   },
 ];
 
