@@ -1,52 +1,59 @@
 interface MiniWaveformProps {
-  /** Stable seed — pass project.id so the same project always draws the same bars. */
-  seed: number;
-  /** Bar count — 36 for cover slivers, 40 for inline list rows. */
+  /** Amplitude peaks, 0..1, computed in the Rust scanner. */
+  peaks: number[] | null | undefined;
+  /** Number of bars to render. We resample peaks down to this count. */
   bars?: number;
   /** Bar height ceiling, px. */
   height?: number;
   /**
-   * Render style:
-   *   "sliver"  — translucent white bars on a dark gradient, for cover overlays
-   *   "inline"  — colored bars where the first ~40% are purple (progress), rest dim
+   *   "sliver"  — translucent white bars on a dark gradient (cover overlay)
+   *   "inline"  — purple "played" prefix + dim "unplayed" suffix (list rows)
    */
   variant?: 'sliver' | 'inline';
-  /** Override the proportion of bars that show as "played" in inline variant (0..1). */
+  /** Played proportion (0..1) for inline variant. Defaults to 0. */
   progress?: number;
   className?: string;
 }
 
 /**
- * Deterministic-from-seed waveform bars. Same project id always renders the
- * same shape — fast, no audio decode, no peaks-pipeline plumbing required.
- * The seed math matches the design's `Math.sin(i*1.3 + seed)` formula.
+ * Renders the amplitude waveform of the project's primary bounce. Peaks are
+ * precomputed during the WAV scan (see `parse_wav_peaks` in Rust) and stored
+ * as JSON on the bounces row. When peaks are missing (sketch with no bounce
+ * yet, or undecodable WAV), renders nothing — more honest than faking it.
  */
 export function MiniWaveform({
-  seed,
+  peaks,
   bars = 40,
   height = 20,
   variant = 'inline',
-  progress = 0.4,
+  progress = 0,
   className = '',
 }: MiniWaveformProps) {
+  if (!peaks || peaks.length === 0) {
+    return <div className={className} style={{ height }} aria-hidden />;
+  }
+
+  const samples = downsample(peaks, bars);
   const playedCount = Math.floor(bars * progress);
+
   return (
     <div
       className={`flex items-end gap-px ${className}`}
       style={{ height }}
       aria-hidden
     >
-      {Array.from({ length: bars }, (_, i) => {
-        const h = 2 + Math.abs(Math.sin(i * 1.3 + seed)) * (height - 2);
+      {samples.map((amp, i) => {
+        // Peaks are 0..1. Floor at 0.04 of height so quiet sections still draw a sliver.
+        const h = Math.max(height * 0.04, amp * (height - 2));
         const isPlayed = i < playedCount;
-        let bg = '';
-        let opacity = 1;
+        let bg: string;
+        let opacity: number;
         if (variant === 'sliver') {
           bg = 'bg-white';
           opacity = 0.55;
         } else if (isPlayed) {
           bg = 'bg-brand-400';
-          opacity = 0.8;
+          opacity = 0.85;
         } else {
           bg = 'bg-text-muted';
           opacity = 0.5;
@@ -61,4 +68,23 @@ export function MiniWaveform({
       })}
     </div>
   );
+}
+
+/**
+ * Resample a peaks array down to `targetLen` buckets. We take the max of
+ * each source slice — preserves transient hits at lower bar counts.
+ */
+function downsample(peaks: number[], targetLen: number): number[] {
+  if (peaks.length <= targetLen) return peaks;
+  const out = new Array<number>(targetLen);
+  for (let i = 0; i < targetLen; i++) {
+    const start = Math.floor((i * peaks.length) / targetLen);
+    const end = Math.floor(((i + 1) * peaks.length) / targetLen);
+    let max = 0;
+    for (let j = start; j < end; j++) {
+      if (peaks[j] > max) max = peaks[j];
+    }
+    out[i] = max;
+  }
+  return out;
 }

@@ -199,7 +199,7 @@ function CellRenderer({ column, project }: { column: TableColumnKey; project: Pr
       );
 
     case 'waveform':
-      return <MiniWaveform seed={project.id} bars={40} height={20} variant="inline" progress={(project.progress ?? 0) / 100} />;
+      return <MiniWaveform peaks={project.current_bounce_peaks} bars={40} height={20} variant="inline" progress={(project.progress ?? 0) / 100} />;
 
     case 'status':
       return <StatusBadge status={project.status as ProjectStatus} />;

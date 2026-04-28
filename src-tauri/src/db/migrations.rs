@@ -329,8 +329,31 @@ pub fn run_migrations(conn: &Connection) -> Result<(), String> {
         if version < 13 {
             migrate_v12_to_v13(conn)?;
         }
+
+        if version < 14 {
+            migrate_v13_to_v14(conn)?;
+        }
     }
 
+    Ok(())
+}
+
+fn migrate_v13_to_v14(conn: &Connection) -> Result<(), String> {
+    // bounces.peaks — JSON-encoded array of f32 amplitude peaks (200 buckets).
+    // Computed at scan time by parse_wav_peaks; NULL for bounces that haven't
+    // been rescanned yet, or whose WAV format we couldn't decode.
+    let has_peaks: bool = conn
+        .prepare("SELECT COUNT(*) FROM pragma_table_info('bounces') WHERE name='peaks'")
+        .and_then(|mut s| s.query_row([], |r| r.get::<_, i64>(0)))
+        .unwrap_or(0)
+        > 0;
+    if !has_peaks {
+        conn.execute("ALTER TABLE bounces ADD COLUMN peaks TEXT", []).ok();
+    }
+
+    conn.execute_batch("INSERT INTO schema_version (version) VALUES (14);")
+        .map_err(|e| format!("Migration v14 version bump failed: {}", e))?;
+    log::info!("Migrated database to schema version 14 (bounces.peaks)");
     Ok(())
 }
 

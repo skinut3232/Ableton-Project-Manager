@@ -84,11 +84,13 @@ export function ProjectCard({ project, index, isFocused, onClick, onContextMenu 
           <PlayButton projectId={project.id} project={project} />
         </div>
 
-        {/* Mini-waveform sliver overlay — bottom of cover */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0.5 z-0 h-6 px-2 pt-2">
-          <div className="absolute inset-0 bg-gradient-to-t from-black/55 to-transparent" />
-          <MiniWaveform seed={project.id} bars={36} height={16} variant="sliver" className="relative" />
-        </div>
+        {/* Mini-waveform sliver overlay — bottom of cover (real peaks) */}
+        {project.current_bounce_peaks && project.current_bounce_peaks.length > 0 && (
+          <div className="pointer-events-none absolute inset-x-0 bottom-0.5 z-0 h-6 px-2 pt-2">
+            <div className="absolute inset-0 bg-gradient-to-t from-black/55 to-transparent" />
+            <MiniWaveform peaks={project.current_bounce_peaks} bars={36} height={16} variant="sliver" className="relative" />
+          </div>
+        )}
 
         {/* Progress bar — last 2px of cover */}
         <div className="absolute inset-x-0 bottom-0 z-10 h-0.5 bg-black/50">
