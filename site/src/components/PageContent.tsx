@@ -23,7 +23,7 @@ export default function PageContent() {
     <>
       <Nav onCtaClick={openTrialModal} />
       <main id="main-content">
-        <Hero />
+        <Hero onCtaClick={openTrialModal} />
         <Pillars />
         <PainSection />
         <Features />
