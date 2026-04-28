@@ -1,10 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
-import Button from "./ui/Button";
-import Container from "./ui/Container";
-import { FINAL_CTA, CHECKOUT_URL } from "@/lib/constants";
-import { fadeInUp } from "@/lib/animations";
+import { CHECKOUT_URL } from "@/lib/constants";
 
 interface FinalCTAProps {
   onCtaClick: () => void;
@@ -12,38 +8,66 @@ interface FinalCTAProps {
 
 export default function FinalCTA({ onCtaClick }: FinalCTAProps) {
   return (
-    <section id="cta" className="py-[140px]">
-      <Container>
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-80px" }}
-          variants={fadeInUp}
-          className="mx-auto max-w-2xl text-center"
+    <section style={{ padding: "60px 56px 40px", background: "#08080B" }}>
+      <div style={{ maxWidth: 1280, margin: "0 auto" }}>
+        <div
+          className="flex items-end justify-between"
+          style={{ marginBottom: 60, gap: 24, flexWrap: "wrap" }}
         >
-          <h2 className="text-3xl font-bold tracking-[-2px] text-heading sm:text-[48px] sm:leading-[1.1]">
-            {FINAL_CTA.headline}
+          <h2
+            style={{
+              fontSize: "clamp(36px, 5vw, 56px)",
+              fontWeight: 700,
+              letterSpacing: -2,
+              lineHeight: 1.0,
+              maxWidth: 700,
+              color: "#FAFAFA",
+            }}
+          >
+            Take control of<br />your sessions.
           </h2>
-
-          <p className="mt-4 text-lg text-body sm:text-xl">
-            {FINAL_CTA.subheadline}
-          </p>
-
-          <div className="mt-8 flex items-center justify-center gap-3">
-            <Button
-              onClick={() => window.open(CHECKOUT_URL, "_blank", "noopener,noreferrer")}
-              className="text-lg px-8 py-4"
+          <div className="flex" style={{ gap: 10 }}>
+            <button
+              onClick={onCtaClick}
+              style={{
+                padding: "16px 28px",
+                borderRadius: 6,
+                background: "linear-gradient(135deg, #8B5CF6, #6D28D9)",
+                color: "#fff",
+                fontFamily: "var(--font-mono)",
+                fontSize: 13,
+                fontWeight: 600,
+                letterSpacing: 0.5,
+                cursor: "pointer",
+                border: 0,
+                boxShadow: "0 4px 14px rgba(139,92,246,.4)",
+              }}
             >
-              {FINAL_CTA.buyCta} <span aria-hidden="true">&rarr;</span>
-            </Button>
-            <Button variant="secondary" onClick={onCtaClick} className="text-lg px-8 py-4">
-              {FINAL_CTA.cta}
-            </Button>
+              ▸ DOWNLOAD · 14d FREE
+            </button>
+            <a
+              href={CHECKOUT_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{
+                padding: "16px 24px",
+                borderRadius: 6,
+                background: "#0A0A0E",
+                color: "#A1A1AA",
+                border: "1px solid #2A2A35",
+                fontFamily: "var(--font-mono)",
+                fontSize: 11,
+                letterSpacing: 1,
+                textDecoration: "none",
+                display: "inline-flex",
+                alignItems: "center",
+              }}
+            >
+              BUY · $29
+            </a>
           </div>
-
-          <p className="mt-4 text-sm text-tertiary">{FINAL_CTA.subText}</p>
-        </motion.div>
-      </Container>
+        </div>
+      </div>
     </section>
   );
 }
