@@ -8,7 +8,7 @@ export interface Feature {
   headline: string;
   body: string;
   screenshotLabel: string;
-  screenshot?: string;
+  screenshot: string;
   technicalNote?: string;
 }
 

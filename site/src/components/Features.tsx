@@ -38,12 +38,12 @@ export default function Features() {
 
         {FEATURES.map((f, i) => (
           <FeatureRow
-            key={f.screenshot ?? f.headline}
+            key={f.screenshot}
             num={`5.${i + 1}`}
             label={FEATURE_SECTIONS[i]?.label ?? "MODULE"}
             title={f.headline}
             body={f.body}
-            img={f.screenshot ?? ""}
+            img={f.screenshot}
             imgAlt={f.screenshotLabel}
             reverse={i % 2 === 1}
             stats={FEATURE_STATS[i]}
