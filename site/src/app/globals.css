@@ -1,16 +1,22 @@
 @import "tailwindcss";
 
 @theme inline {
-  /* Backgrounds */
-  --color-background: #0A0A0B;
-  --color-surface: #111114;
-  --color-surface-2: #141418;
-  --color-surface-3: #18181B;
+  /* Backgrounds — Studio Panel direction */
+  --color-background: #0F0F14;
+  --color-bg-deep: #08080B;
+  --color-bg-primary: #0F0F14;
+  --color-bg-secondary: #16161E;
+  --color-bg-elevated: #1C1C28;
+  --color-bg-surface: #22222F;
+  --color-bg-panel: #1A1A22;
+  --color-bg-panel-2: #14141A;
+  --color-bg-card: #11111A;
 
   /* Borders */
-  --color-border: #1E1E24;
-  --color-border-secondary: #27272A;
-  --color-section-border: #141418;
+  --color-border: #1E1E26;
+  --color-border-strong: #2A2A35;
+  --color-border-dashed: #1A1A22;
+  --color-section-border: #1A1A22;
 
   /* Text hierarchy */
   --color-heading: #FAFAFA;
@@ -21,13 +27,23 @@
   --color-tertiary: #3F3F46;
   --color-muted: #27272A;
 
-  /* Accent — CTAs and interactive elements only */
-  --color-accent: #6366F1;
-  --color-accent-end: #7C3AED;
-  --color-accent-highlight: #818CF8;
-  --color-accent-glow: rgba(99, 102, 241, 0.15);
-  --color-accent-subtle: rgba(99, 102, 241, 0.20);
-  --color-accent-border: rgba(99, 102, 241, 0.25);
+  /* Accent — Studio Panel purple (warmer than Linear blue-purple) */
+  --color-accent-50: #F5F3FF;
+  --color-accent-200: #DDD6FE;
+  --color-accent-300: #C4B5FD;
+  --color-accent-400: #A78BFA;
+  --color-accent-500: #8B5CF6;
+  --color-accent-600: #7C3AED;
+  --color-accent-700: #6D28D9;
+  --color-accent-800: #5B21B6;
+  --color-accent-900: #4C1D95;
+  /* Aliases for backward-compat with old class refs */
+  --color-accent: #8B5CF6;
+  --color-accent-end: #6D28D9;
+  --color-accent-highlight: #A78BFA;
+  --color-accent-glow: rgba(139, 92, 246, 0.25);
+  --color-accent-subtle: rgba(139, 92, 246, 0.10);
+  --color-accent-border: rgba(139, 92, 246, 0.3);
 
   /* Status */
   --color-success: #34D399;
@@ -35,19 +51,27 @@
   --color-error: #F87171;
   --color-info: #60A5FA;
 
-  /* Fonts */
-  --font-sans: var(--font-inter);
+  /* Surface aliases (back-compat for existing component classnames) */
+  --color-surface: #16161E;
+  --color-surface-2: #1A1A22;
+  --color-surface-3: #1C1C28;
+  --color-border-secondary: #2A2A35;
+
+  /* Fonts — JetBrains Mono now primary; Inter retained as fallback for legal pages */
+  --font-sans: var(--font-jetbrains);
   --font-mono: var(--font-jetbrains);
+  --font-inter: var(--font-inter);
 }
 
 body {
-  background: var(--color-background);
-  color: var(--color-body);
-  font-family: var(--font-sans), system-ui, sans-serif;
+  background: var(--color-bg-primary);
+  color: var(--color-body-bright);
+  font-family: var(--font-sans), ui-monospace, SFMono-Regular, Menlo, monospace;
+  -webkit-font-smoothing: antialiased;
 }
 
 ::selection {
-  background: rgba(99, 102, 241, 0.3);
+  background: rgba(139, 92, 246, 0.35);
   color: #fff;
 }
 
@@ -92,3 +116,40 @@ body {
 .legal-content a:hover {
   color: var(--color-accent-highlight);
 }
+
+/* ─── Studio Panel: shared chrome ─── */
+.sp-mac {
+  background: var(--color-bg-secondary);
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--color-border-strong);
+  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.02);
+}
+.sp-mac .titlebar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: linear-gradient(#1A1A22, #141419);
+  border-bottom: 1px solid var(--color-border-strong);
+}
+.sp-mac .traffic { display: flex; gap: 7px; }
+.sp-mac .traffic span { width: 12px; height: 12px; border-radius: 50%; }
+.sp-mac .traffic .r { background: #FF5F57; }
+.sp-mac .traffic .y { background: #FEBC2E; }
+.sp-mac .traffic .g { background: #28C840; }
+.sp-mac .titlebar-title {
+  flex: 1; text-align: center; font-family: var(--font-mono);
+  font-size: 11px; color: var(--color-body-muted); letter-spacing: 1px;
+}
+.sp-mac img { display: block; width: 100%; }
+
+@keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0.3; } }
+@keyframes spin-reel { to { transform: rotate(360deg); } }
+@keyframes vu-pulse {
+  0%, 100% { transform: scaleY(0.4); }
+  50%      { transform: scaleY(1); }
+}
+
+/* Legal pages keep the old Inter face for readability */
+.legal-content { font-family: var(--font-inter), system-ui, sans-serif; }
