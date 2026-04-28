@@ -28,6 +28,9 @@ export interface Project {
   cover_updated_at: string | null;
   has_missing_deps: boolean;
   als_parsed_at: number | null;
+  /** Amplitude peaks of the project's primary (newest) bounce, ~200 floats in 0..1.
+   *  null when the project has no bounces, or its WAV couldn't be decoded. */
+  current_bounce_peaks: number[] | null;
 }
 
 export interface ProjectDetail {
@@ -52,6 +55,8 @@ export interface Bounce {
   modified_time: string;
   duration_seconds: number | null;
   notes: string;
+  /** Amplitude peaks (0..1), ~200 buckets. null if not yet computed. */
+  peaks: number[] | null;
 }
 
 export interface Tag {

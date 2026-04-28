@@ -46,6 +46,24 @@ export function useProjects() {
   });
 }
 
+/**
+ * Unfiltered list of projects sorted by last_worked_on (most recent first).
+ * Used by the sidebar "Recent" section on project detail pages so it stays
+ * meaningful regardless of what filters the library has active.
+ */
+export function useRecentProjects() {
+  return useQuery({
+    queryKey: ['projects', 'recent'],
+    queryFn: () => tauriInvoke<Project[]>('get_projects', {
+      filters: {
+        sort_by: 'last_worked_on',
+        sort_dir: 'desc',
+        show_archived: false,
+      } satisfies ProjectFilters,
+    }),
+  });
+}
+
 export function useProjectDetail(id: number) {
   return useQuery({
     queryKey: ['project', id],

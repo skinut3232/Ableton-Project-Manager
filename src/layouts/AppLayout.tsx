@@ -1,10 +1,11 @@
-import { Outlet, NavLink, useNavigate } from 'react-router-dom';
+import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { AudioPlayer } from '../components/audio/AudioPlayer';
 import { useAudioStore } from '../stores/audioStore';
 import { useState, useEffect, useCallback } from 'react';
 import { listen } from '@tauri-apps/api/event';
 import { useQueryClient } from '@tanstack/react-query';
 import { useLibraryStore } from '../stores/libraryStore';
+import { useProjects } from '../hooks/useProjects';
 import { useSpotifyAuthStatus } from '../hooks/useSpotify';
 import { useSpotifyPlayer } from '../hooks/useSpotifyPlayer';
 import { useSpotifyPlayerStore } from '../stores/spotifyPlayerStore';
@@ -13,6 +14,9 @@ import { TrialBanner } from '../components/license/TrialBanner';
 import { useRestoreSession } from '../hooks/useAuth';
 import { isModKey } from '../lib/platform';
 import { CollectionsList } from '../components/collections/CollectionsList';
+import { LibrarySidebar } from '../components/library/LibrarySidebar';
+import { RecentProjects } from '../components/library/RecentProjects';
+import { ScanStatusIndicator } from '../components/library/ScanStatusIndicator';
 import { UpdateBanner } from '../components/ui/UpdateBanner';
 import { useLicenseStatus } from '../hooks/useLicense';
 import { openUrl } from '@tauri-apps/plugin-opener';
@@ -22,9 +26,34 @@ import type { ScanProgress } from '../types';
 export function AppLayout() {
   const currentBounce = useAudioStore((s) => s.currentBounce);
   const navigate = useNavigate();
+  const location = useLocation();
   const setSearchQuery = useLibraryStore((s) => s.setSearchQuery);
+  const sidebarWidth = useLibraryStore((s) => s.sidebarWidth);
+  const setSidebarWidth = useLibraryStore((s) => s.setSidebarWidth);
   const { data: license } = useLicenseStatus();
+  const { data: projects } = useProjects();
   const queryClient = useQueryClient();
+  const isLibraryRoute = location.pathname === '/' || location.pathname === '/library';
+  const isProjectRoute = location.pathname.startsWith('/project/');
+  const projectCount = projects?.length ?? 0;
+
+  // Drag-to-resize sidebar.
+  const [isResizing, setIsResizing] = useState(false);
+  useEffect(() => {
+    if (!isResizing) return;
+    const onMove = (e: MouseEvent) => setSidebarWidth(e.clientX);
+    const onUp = () => setIsResizing(false);
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+    document.body.style.userSelect = 'none';
+    document.body.style.cursor = 'col-resize';
+    return () => {
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+      document.body.style.userSelect = '';
+      document.body.style.cursor = '';
+    };
+  }, [isResizing, setSidebarWidth]);
 
   // Global scan progress listener — works on every page (Settings, Library, etc.)
   const [scanProgress, setScanProgress] = useState<ScanProgress | null>(null);
@@ -108,75 +137,129 @@ export function AppLayout() {
       {/* Global scan progress overlay — shows on any page */}
       {scanProgress && <ScanProgressModal progress={scanProgress} />}
 
-      {/* Sidebar */}
-      <nav className="w-48 shrink-0 border-r border-border-default bg-bg-secondary flex flex-col">
-        <div className="p-4 border-b border-border-default">
-          <h1 className="text-sm font-bold tracking-wide text-text-primary font-brand">SetCrate</h1>
-          <p className="text-[10px] text-text-muted mt-0.5">Project Library</p>
+      {/* Sidebar — studio-panel direction, drag-to-resize */}
+      <nav
+        className="relative flex shrink-0 flex-col border-r border-border-default bg-gradient-to-b from-bg-secondary to-bg-primary"
+        style={{ width: sidebarWidth }}
+      >
+        {/* Brand chip */}
+        <div className="border-b border-border-default px-4 py-3.5">
+          <div className="flex items-center gap-2.5">
+            <div
+              className="grid h-7 w-7 place-items-center rounded-md"
+              style={{
+                background: 'linear-gradient(135deg, #7C3AED, #A78BFA)',
+                boxShadow: '0 1px 0 rgba(255,255,255,.2) inset, 0 4px 10px rgba(124,58,237,.4)',
+              }}
+            >
+              <div className="h-2.5 w-2.5 rounded-sm bg-white/90" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-[13px] font-bold tracking-tight text-text-primary">SetCrate</div>
+              <div className="font-brand text-[9px] uppercase tracking-[0.16em] text-text-muted">
+                v1.3.0 · {projectCount} PROJ
+              </div>
+            </div>
+          </div>
         </div>
-        <div className="flex flex-col gap-1 p-2 flex-1">
-          <NavLink
-            to="/"
-            end
-            className={({ isActive }) =>
-              `flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors ${
-                isActive
-                  ? 'bg-bg-elevated text-text-primary'
-                  : 'text-text-secondary hover:bg-bg-elevated hover:text-text-primary'
-              }`
-            }
-          >
-            <span>&#9835;</span> Library
-          </NavLink>
-          <NavLink
-            to="/health"
-            className={({ isActive }) =>
-              `flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors ${
-                isActive
-                  ? 'bg-bg-elevated text-text-primary'
-                  : 'text-text-secondary hover:bg-bg-elevated hover:text-text-primary'
-              }`
-            }
-          >
-            <span>&#9636;</span> Dashboard
-          </NavLink>
 
-          {/* Collections */}
-          <div className="mt-2 pt-2 border-t border-border-default">
-            <CollectionsList />
+        {/* Scrollable middle */}
+        <div className="flex flex-1 flex-col gap-4 overflow-y-auto py-3">
+          {/* Navigation */}
+          <div className="px-2">
+            <div className="px-3 pb-1.5 font-brand text-[9px] uppercase tracking-[0.16em] text-text-muted">
+              Navigation
+            </div>
+            <div className="flex flex-col gap-0.5">
+              <NavLink
+                to="/"
+                end
+                className={({ isActive }) =>
+                  `flex items-center gap-2 rounded-md px-2.5 py-1.5 text-xs transition-colors ${
+                    isActive
+                      ? 'border border-brand-400/20 bg-brand-400/10 text-text-primary'
+                      : 'border border-transparent text-text-secondary hover:bg-bg-elevated hover:text-text-primary'
+                  }`
+                }
+              >
+                <span className="w-3 text-center">&#9835;</span>
+                <span className="flex-1">Library</span>
+              </NavLink>
+              <NavLink
+                to="/health"
+                className={({ isActive }) =>
+                  `flex items-center gap-2 rounded-md px-2.5 py-1.5 text-xs transition-colors ${
+                    isActive
+                      ? 'border border-brand-400/20 bg-brand-400/10 text-text-primary'
+                      : 'border border-transparent text-text-secondary hover:bg-bg-elevated hover:text-text-primary'
+                  }`
+                }
+              >
+                <span className="w-3 text-center">&#9636;</span>
+                <span className="flex-1">Dashboard</span>
+              </NavLink>
+            </div>
           </div>
 
-          <div className="mt-auto" />
+          {/* Library filter sections — only on Library route */}
+          {isLibraryRoute && <LibrarySidebar />}
+
+          {/* Recent projects — only on Project Detail route */}
+          {isProjectRoute && <RecentProjects />}
+
+          {/* Collections */}
+          <div className="border-t border-border-default pt-3">
+            <CollectionsList />
+          </div>
+        </div>
+
+        {/* Bottom: settings + upgrade + telemetry */}
+        <div className="border-t border-border-default px-2 py-2">
           <NavLink
             to="/settings"
             className={({ isActive }) =>
-              `flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors ${
+              `flex items-center gap-2 rounded-md px-2.5 py-1.5 text-xs transition-colors ${
                 isActive
-                  ? 'bg-bg-elevated text-text-primary'
-                  : 'text-text-secondary hover:bg-bg-elevated hover:text-text-primary'
+                  ? 'border border-brand-400/20 bg-brand-400/10 text-text-primary'
+                  : 'border border-transparent text-text-secondary hover:bg-bg-elevated hover:text-text-primary'
               }`
             }
           >
-            <span>&#9881;</span> Settings
+            <span className="w-3 text-center">&#9881;</span>
+            <span className="flex-1">Settings</span>
           </NavLink>
 
-          {/* Upgrade CTA — visible during active trial only */}
           {license?.status === 'TrialActive' && license.checkout_url && (
             <button
               onClick={() => openUrl(license.checkout_url)}
-              className="mx-1 mt-2 rounded-lg bg-brand-600 hover:bg-brand-700 p-3 text-center transition-colors cursor-pointer"
+              className="mt-2 w-full rounded-md bg-brand-600 p-2.5 text-center transition-colors hover:bg-brand-700"
             >
-              <div className="text-sm font-semibold text-white">Upgrade</div>
-              <div className="text-[10px] text-brand-200 mt-0.5">
-                {license.days_remaining ?? 0} day{(license.days_remaining ?? 0) !== 1 ? 's' : ''} left in trial
+              <div className="text-xs font-semibold text-white">Upgrade</div>
+              <div className="mt-0.5 font-brand text-[9px] uppercase tracking-[0.16em] text-brand-200">
+                {license.days_remaining ?? 0} day{(license.days_remaining ?? 0) !== 1 ? 's' : ''} left
               </div>
             </button>
           )}
         </div>
-        <div className="p-3 border-t border-border-default space-y-1">
+
+        {/* Telemetry strip — scan status + sync */}
+        <div className="space-y-2 border-t border-border-default px-4 py-2.5">
+          <ScanStatusIndicator />
           <SyncIndicator />
-          <p className="text-[10px] text-text-muted">v1.3.0</p>
         </div>
+
+        {/* Drag-to-resize handle — thin strip on the right edge */}
+        <div
+          onMouseDown={(e) => {
+            e.preventDefault();
+            setIsResizing(true);
+          }}
+          onDoubleClick={() => setSidebarWidth(240)}
+          title="Drag to resize · double-click to reset"
+          className={`absolute right-0 top-0 z-10 h-full w-1.5 cursor-col-resize transition-colors ${
+            isResizing ? 'bg-brand-400/60' : 'hover:bg-brand-400/40'
+          }`}
+        />
       </nav>
 
       {/* Main content */}

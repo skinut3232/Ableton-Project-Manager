@@ -41,6 +41,29 @@
   --color-border-default: #2A2A3A;
 }
 
+/* Studio-panel scrollbars — replaces the default OS scrollbar everywhere */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #2A2A3A transparent;
+}
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #2A2A3A;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #3F3F46;
+}
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
 /* TipTap WYSIWYG Editor — Dark Theme */
 .tiptap {
   outline: none;

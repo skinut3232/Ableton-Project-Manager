@@ -4,7 +4,7 @@ CREATE TABLE IF NOT EXISTS schema_version (
     applied_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
-INSERT INTO schema_version (version) VALUES (13);
+INSERT INTO schema_version (version) VALUES (14);
 
 -- Settings (key-value pairs)
 CREATE TABLE IF NOT EXISTS settings (
@@ -71,7 +71,8 @@ CREATE TABLE IF NOT EXISTS bounces (
     modified_time TEXT NOT NULL,
     duration_seconds REAL,
     mp3_url TEXT,
-    notes TEXT NOT NULL DEFAULT ''
+    notes TEXT NOT NULL DEFAULT '',
+    peaks TEXT
 );
 
 CREATE INDEX IF NOT EXISTS idx_bounces_project_id ON bounces(project_id);

@@ -385,12 +385,15 @@ fn scan_bounces(conn: &Connection, project_id: i64, bounces_dir: &Path) -> Resul
                         let path_str = file_path.to_string_lossy().to_string();
                         let modified = get_modified_time(&file_path);
                         let duration = super::wav_parser::parse_wav_duration(&file_path).ok();
+                        let peaks_json = super::wav_parser::parse_wav_peaks(&file_path)
+                            .ok()
+                            .and_then(|peaks| serde_json::to_string(&peaks).ok());
 
                         conn.execute(
-                            "INSERT INTO bounces (project_id, bounce_path, modified_time, duration_seconds) \
-                             VALUES (?1, ?2, ?3, ?4) \
-                             ON CONFLICT(bounce_path) DO UPDATE SET modified_time = ?3, duration_seconds = ?4",
-                            params![project_id, path_str, modified, duration],
+                            "INSERT INTO bounces (project_id, bounce_path, modified_time, duration_seconds, peaks) \
+                             VALUES (?1, ?2, ?3, ?4, ?5) \
+                             ON CONFLICT(bounce_path) DO UPDATE SET modified_time = ?3, duration_seconds = ?4, peaks = ?5",
+                            params![project_id, path_str, modified, duration, peaks_json],
                         ).map_err(|e| e.to_string())?;
 
                         bounce_paths.push(path_str);

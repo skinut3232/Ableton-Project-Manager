@@ -79,20 +79,35 @@ export function ProjectDetailView() {
 
   return (
     <div className="space-y-4">
-      {/* Back button */}
-      <button
-        onClick={() => navigate('/')}
-        className="text-sm text-text-secondary hover:text-text-primary transition-colors"
-      >
-        &larr; Back to Library
-      </button>
+      {/* Studio-panel breadcrumb bar */}
+      <div className="flex items-center gap-2 border-b border-border-default pb-3">
+        <button
+          onClick={() => navigate('/')}
+          className="flex items-center gap-1.5 rounded-md border border-border-default bg-bg-elevated px-2.5 py-1 text-xs text-text-secondary transition-colors hover:border-text-muted hover:text-text-primary"
+        >
+          &larr; Library
+        </button>
+        <span className="font-brand text-[10px] text-text-muted">/</span>
+        {project.genre_label && (
+          <>
+            <span className="font-brand text-xs text-text-secondary">{project.genre_label}</span>
+            <span className="font-brand text-[10px] text-text-muted">/</span>
+          </>
+        )}
+        <span className="font-brand text-xs text-text-primary">{project.name}</span>
+      </div>
 
       {/* Header area: ProjectHeader + CurrentSetSection inline */}
       <div className="flex gap-6 items-start">
         <div className="flex-1 min-w-0">
-          <ProjectHeader project={project} onUpdate={(field, value) => {
-            updateProject.mutate({ id: project.id, [field]: value });
-          }} />
+          <ProjectHeader
+            project={project}
+            bounces={bounces}
+            sessions={sessions}
+            onUpdate={(field, value) => {
+              updateProject.mutate({ id: project.id, [field]: value });
+            }}
+          />
         </div>
         <div className="w-72 shrink-0">
           <CurrentSetSection project={project} sets={sets} />

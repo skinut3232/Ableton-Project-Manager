@@ -6,6 +6,7 @@ import { RatingStars } from '../ui/RatingStars';
 import { PlayButton } from '../audio/PlayButton';
 import { CoverImage } from '../ui/CoverImage';
 import { ContextMenu } from '../ui/ContextMenu';
+import { MiniWaveform } from './MiniWaveform';
 import { useProjectContextMenu } from '../../hooks/useProjectContextMenu';
 import { parseTimestamp } from '../../lib/utils';
 import type { Project, ProjectStatus } from '../../types';
@@ -167,7 +168,24 @@ function CellRenderer({ column, project }: { column: TableColumnKey; project: Pr
     case 'name':
       return (
         <div className="flex items-center gap-2 min-w-0">
-          <CoverImage project={project} size="sm" className="shrink-0 rounded" />
+          <div className="relative shrink-0">
+            <CoverImage project={project} size="sm" className="rounded" />
+            {/* Tiny progress sliver beneath the cover */}
+            {project.progress != null && project.progress > 0 && (
+              <div className="absolute inset-x-0 bottom-0 h-0.5 overflow-hidden rounded-b-sm bg-black/40">
+                <div
+                  className="h-full"
+                  style={{
+                    width: `${project.progress}%`,
+                    background:
+                      project.progress >= 100
+                        ? '#34D399'
+                        : 'linear-gradient(90deg, #7C3AED, #A78BFA)',
+                  }}
+                />
+              </div>
+            )}
+          </div>
           <span className="text-text-primary font-medium truncate">{project.name}</span>
           {project.in_rotation && (
             <span className="shrink-0 h-2 w-2 rounded-full bg-green-400" title="In Rotation" />
@@ -180,6 +198,9 @@ function CellRenderer({ column, project }: { column: TableColumnKey; project: Pr
         </div>
       );
 
+    case 'waveform':
+      return <MiniWaveform peaks={project.current_bounce_peaks} bars={40} height={20} variant="inline" progress={(project.progress ?? 0) / 100} />;
+
     case 'status':
       return <StatusBadge status={project.status as ProjectStatus} />;
 
@@ -188,14 +209,14 @@ function CellRenderer({ column, project }: { column: TableColumnKey; project: Pr
 
     case 'bpm':
       return (
-        <span className="text-text-secondary">
+        <span className="font-brand font-semibold" style={{ color: project.bpm != null ? '#A78BFA' : '#52525B' }}>
           {project.bpm != null ? project.bpm : '—'}
         </span>
       );
 
     case 'musical_key':
       return (
-        <span className="text-text-secondary">
+        <span className="font-brand text-[11px]" style={{ color: project.musical_key ? '#60A5FA' : '#52525B' }}>
           {project.musical_key || '—'}
         </span>
       );

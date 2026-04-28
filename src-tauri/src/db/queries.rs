@@ -322,16 +322,18 @@ pub fn get_projects(conn: &Connection, filters: &ProjectFilters) -> Result<Vec<P
                 cover_url: row.get(24)?,
                 has_missing_deps: row.get::<_, i64>(25).unwrap_or(0) != 0,
                 als_parsed_at: row.get(26)?,
+                current_bounce_peaks: None,
             })
         })
         .map_err(|e| e.to_string())?
         .filter_map(|r| r.ok())
         .collect::<Vec<Project>>();
 
-    // Load tags for each project
+    // Load tags + current bounce peaks for each project
     let mut result = projects;
     for project in &mut result {
         project.tags = get_tags_for_project(conn, project.id)?;
+        project.current_bounce_peaks = get_current_bounce_peaks(conn, project.id);
     }
 
     Ok(result)
@@ -376,11 +378,13 @@ pub fn get_project_by_id(conn: &Connection, id: i64) -> Result<Project, String> 
                 cover_url: row.get(24)?,
                 has_missing_deps: row.get::<_, i64>(25).unwrap_or(0) != 0,
                 als_parsed_at: row.get(26)?,
+                current_bounce_peaks: None,
             })
         },
     ).map_err(|e| format!("Project not found: {}", e))?;
 
     project.tags = get_tags_for_project(conn, project.id)?;
+    project.current_bounce_peaks = get_current_bounce_peaks(conn, project.id);
     Ok(project)
 }
 
@@ -781,12 +785,27 @@ pub fn get_sets_for_project(conn: &Connection, project_id: i64) -> Result<Vec<Ab
     Ok(sets)
 }
 
+/// Peaks of a project's most recent bounce, if any. Used by the library
+/// to render a real waveform thumbnail per card/row.
+pub fn get_current_bounce_peaks(conn: &Connection, project_id: i64) -> Option<Vec<f32>> {
+    let peaks_json: Option<String> = conn
+        .query_row(
+            "SELECT peaks FROM bounces WHERE project_id = ?1 ORDER BY modified_time DESC LIMIT 1",
+            params![project_id],
+            |row| row.get(0),
+        )
+        .ok();
+    peaks_json.and_then(|s| serde_json::from_str::<Vec<f32>>(&s).ok())
+}
+
 pub fn get_bounces_for_project(conn: &Connection, project_id: i64) -> Result<Vec<Bounce>, String> {
     let mut stmt = conn
-        .prepare("SELECT id, project_id, bounce_path, modified_time, duration_seconds, notes FROM bounces WHERE project_id = ?1 ORDER BY modified_time DESC")
+        .prepare("SELECT id, project_id, bounce_path, modified_time, duration_seconds, notes, peaks FROM bounces WHERE project_id = ?1 ORDER BY modified_time DESC")
         .map_err(|e| e.to_string())?;
     let bounces = stmt
         .query_map(params![project_id], |row| {
+            let peaks_json: Option<String> = row.get(6).ok();
+            let peaks = peaks_json.and_then(|s| serde_json::from_str::<Vec<f32>>(&s).ok());
             Ok(Bounce {
                 id: row.get(0)?,
                 project_id: row.get(1)?,
@@ -794,6 +813,7 @@ pub fn get_bounces_for_project(conn: &Connection, project_id: i64) -> Result<Vec
                 modified_time: row.get(3)?,
                 duration_seconds: row.get(4)?,
                 notes: row.get::<_, String>(5).unwrap_or_default(),
+                peaks,
             })
         })
         .map_err(|e| e.to_string())?
@@ -1787,9 +1807,11 @@ pub fn update_bounce_notes(conn: &Connection, id: i64, notes: &str) -> Result<Bo
     mark_dirty(conn, "bounces", id);
 
     conn.query_row(
-        "SELECT id, project_id, bounce_path, modified_time, duration_seconds, notes FROM bounces WHERE id = ?1",
+        "SELECT id, project_id, bounce_path, modified_time, duration_seconds, notes, peaks FROM bounces WHERE id = ?1",
         params![id],
         |row| {
+            let peaks_json: Option<String> = row.get(6).ok();
+            let peaks = peaks_json.and_then(|s| serde_json::from_str::<Vec<f32>>(&s).ok());
             Ok(Bounce {
                 id: row.get(0)?,
                 project_id: row.get(1)?,
@@ -1797,6 +1819,7 @@ pub fn update_bounce_notes(conn: &Connection, id: i64, notes: &str) -> Result<Bo
                 modified_time: row.get(3)?,
                 duration_seconds: row.get(4)?,
                 notes: row.get::<_, String>(5).unwrap_or_default(),
+                peaks,
             })
         },
     ).map_err(|e| format!("Bounce not found: {}", e))

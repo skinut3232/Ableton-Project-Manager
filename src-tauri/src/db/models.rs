@@ -30,6 +30,9 @@ pub struct Project {
     pub cover_url: Option<String>,
     pub has_missing_deps: bool,
     pub als_parsed_at: Option<i64>,
+    /// Peaks of the project's primary (newest) bounce, ~200 floats in 0..1.
+    /// None if there's no bounce yet or the WAV couldn't be decoded.
+    pub current_bounce_peaks: Option<Vec<f32>>,
 }
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
@@ -57,6 +60,8 @@ pub struct Bounce {
     pub modified_time: String,
     pub duration_seconds: Option<f64>,
     pub notes: String,
+    /// Amplitude peaks (0..1), ~200 buckets. None if not yet computed.
+    pub peaks: Option<Vec<f32>>,
 }
 
 #[derive(Debug, Serialize, Deserialize, Clone)]

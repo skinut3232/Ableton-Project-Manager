@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, memo } from 'react';
 import { convertFileSrc } from '@tauri-apps/api/core';
 import WaveSurfer from 'wavesurfer.js';
 import RegionsPlugin from 'wavesurfer.js/dist/plugins/regions.js';
@@ -397,36 +397,25 @@ export function TimelineTab({ project, bounces }: TimelineTabProps) {
 
   return (
     <div className="space-y-4">
-      {/* Bounce selector */}
+      {/* Mono section heading + bounce-version chips + actions */}
       <div className="flex items-center gap-3">
-        <label className="text-xs text-text-muted">Bounce:</label>
-        <select
-          value={selectedBounce?.id ?? ''}
-          onChange={(e) => {
-            const b = bounces.find((b) => b.id === parseInt(e.target.value));
-            if (b) setSelectedBounce(b);
-          }}
-          className="rounded-lg border border-border-default bg-bg-elevated px-2 py-1 text-sm text-text-primary focus:border-brand-500 focus:outline-none"
-        >
-          {bounces.map((b) => (
-            <option key={b.id} value={b.id}>
-              {b.bounce_path.split(/[/\\]/).pop()}
-            </option>
-          ))}
-        </select>
+        <span className="font-brand text-[10px] uppercase tracking-[0.2em] text-brand-400">
+          [ Timeline · {bounces.length} {bounces.length === 1 ? 'bounce' : 'bounces'} ]
+        </span>
+        <div className="h-px flex-1 bg-border-default" />
         <button
           onClick={handleShare}
           disabled={isSharing || !selectedBounce}
           title="Share as MP3 (copy to clipboard)"
-          className="p-1.5 rounded-lg hover:bg-bg-surface text-text-secondary hover:text-text-primary disabled:opacity-50 transition-colors"
+          className="rounded-md p-1.5 text-text-secondary transition-colors hover:bg-bg-elevated hover:text-text-primary disabled:opacity-50"
         >
           {isSharing ? (
-            <svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
+            <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" />
               <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
             </svg>
           ) : (
-            <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8" />
               <polyline points="16 6 12 2 8 6" />
               <line x1="12" y1="2" x2="12" y2="15" />
@@ -434,23 +423,23 @@ export function TimelineTab({ project, bounces }: TimelineTabProps) {
           )}
         </button>
         {showCopied && (
-          <span className="text-[11px] text-green-400 font-medium animate-pulse">
-            MP3 copied!
+          <span className="font-brand text-[10px] uppercase tracking-[0.12em] text-green-400 animate-pulse">
+            MP3 Copied
           </span>
         )}
         <button
           onClick={handleSoundCloudUpload}
           disabled={isUploading || !selectedBounce || scLogin.isPending}
           title="Upload to SoundCloud (private)"
-          className="p-1.5 rounded-lg hover:bg-bg-surface text-text-secondary hover:text-orange-400 disabled:opacity-50 transition-colors"
+          className="rounded-md p-1.5 text-text-secondary transition-colors hover:bg-bg-elevated hover:text-orange-400 disabled:opacity-50"
         >
           {isUploading ? (
-            <svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
+            <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" />
               <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
             </svg>
           ) : (
-            <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
               <path d="M11.56 8.87V17h-1.12V8.87H8L11 4l3 4.87h-2.44zM20 12c0-2.21-1.79-4-4-4-.34 0-.68.04-1 .12C14.44 5.56 12.07 4 9.38 4 6.09 4 3.38 6.69 3.34 9.98 1.42 10.53 0 12.3 0 14.41 0 16.95 2.05 19 4.59 19H11v-1.5H4.59C2.87 17.5 1.5 16.13 1.5 14.41c0-1.5 1.06-2.76 2.5-3.07l.76-.17.07-.78C4.94 7.59 6.89 5.5 9.38 5.5c2.24 0 4.17 1.58 4.64 3.76l.22 1.03.96-.32c.27-.09.52-.12.8-.12 1.38 0 2.5 1.12 2.5 2.5s-1.12 2.5-2.5 2.5H13v1.5h3c2.21 0 4-1.79 4-4z" />
             </svg>
           )}
@@ -458,7 +447,7 @@ export function TimelineTab({ project, bounces }: TimelineTabProps) {
         {showUploaded && (
           <a
             href="#"
-            className="text-[11px] text-orange-400 font-medium animate-pulse hover:underline"
+            className="font-brand text-[10px] uppercase tracking-[0.12em] text-orange-400 animate-pulse hover:underline"
             onClick={(e) => {
               e.preventDefault();
               if (uploadedUrl) {
@@ -466,24 +455,110 @@ export function TimelineTab({ project, bounces }: TimelineTabProps) {
               }
             }}
           >
-            Uploaded!
+            Uploaded
           </a>
         )}
         {scError && (
-          <span className="text-[11px] text-red-400 font-medium">
+          <span className="font-brand text-[10px] uppercase tracking-[0.12em] text-red-400">
             {scError}
           </span>
         )}
-        <span className="text-[10px] text-text-muted">
-          Double-click or M: add marker | N/P: next/prev | Scroll: zoom
-        </span>
       </div>
 
-      {/* Waveform */}
+      {/* Bounce-version chip row — replaces the dropdown */}
+      <div className="flex flex-wrap gap-2">
+        {bounces.map((b) => {
+          const fileName = b.bounce_path.split(/[/\\]/).pop() ?? '';
+          const stem = fileName.replace(/\.[^.]+$/, '');
+          const dateLabel = formatBounceDate(b.modified_time);
+          const isActive = selectedBounce?.id === b.id;
+          return (
+            <button
+              key={b.id}
+              onClick={() => setSelectedBounce(b)}
+              className={`flex flex-col items-start rounded-md border px-3 py-1.5 text-left transition-colors ${
+                isActive
+                  ? 'border-brand-400/30 bg-brand-400/10 text-text-primary'
+                  : 'border-border-default bg-bg-elevated text-text-secondary hover:border-text-muted hover:text-text-primary'
+              }`}
+            >
+              <span className="text-xs font-medium">{stem}</span>
+              <span className="font-brand text-[9px] uppercase tracking-[0.12em] text-text-muted">
+                {dateLabel}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Studio-panel framed waveform */}
       <div
-        ref={waveformRef}
-        className="rounded-lg border border-border-default bg-bg-primary/50 overflow-hidden"
-      />
+        className="rounded-lg border border-border-default bg-gradient-to-b from-bg-elevated to-bg-primary p-4"
+        style={{ boxShadow: 'inset 0 1px 0 rgba(255,255,255,.02)' }}
+      >
+        {/* Time ruler — shows duration as monospace tick labels */}
+        <div className="mb-2 flex justify-between font-brand text-[9px] uppercase tracking-[0.12em] text-text-muted">
+          <span>0:00</span>
+          {selectedBounce?.duration_seconds && (
+            <>
+              {[0.2, 0.4, 0.6, 0.8].map((t) => (
+                <span key={t}>{formatTimecode((selectedBounce.duration_seconds ?? 0) * t)}</span>
+              ))}
+              <span>{formatTimecode(selectedBounce.duration_seconds)}</span>
+            </>
+          )}
+        </div>
+
+        {/* Waveform itself */}
+        <div ref={waveformRef} className="overflow-hidden rounded-md" />
+
+        {/* Marker label pills — one chip per marker, click to seek */}
+        {markers.length > 0 && (
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {markers.map((marker) => {
+              const typeInfo = MARKER_TYPES.find((mt) => mt.value === marker.type);
+              const color = typeInfo?.color ?? '#6b7280';
+              const label = marker.text?.trim() || typeInfo?.label || 'Marker';
+              return (
+                <button
+                  key={marker.id}
+                  onClick={() => seek(marker.timestamp_seconds)}
+                  className="flex items-center gap-1.5 rounded-sm border px-2 py-0.5 font-brand text-[10px] uppercase tracking-[0.08em] transition-opacity hover:opacity-80"
+                  style={{ color, borderColor: `${color}40`, background: 'rgba(0,0,0,0.3)' }}
+                  title={`Seek to ${formatTimecode(marker.timestamp_seconds)}`}
+                >
+                  <span style={{ color, opacity: 0.85 }}>{formatTimecode(marker.timestamp_seconds)}</span>
+                  <span className="max-w-[180px] truncate">{label}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Transport info strip — timecode (live) + signal info */}
+        <div className="mt-3 flex items-center gap-3 border-t border-border-default pt-3">
+          <Timecode audioElement={audioElement} />
+          <div className="flex-1" />
+          <div className="flex items-center gap-2 font-brand text-[10px] uppercase tracking-[0.12em] text-text-muted">
+            {selectedBounce?.duration_seconds && (
+              <>
+                <span>{formatTimecode(selectedBounce.duration_seconds)}</span>
+                <span className="text-text-muted/60">·</span>
+              </>
+            )}
+            <span>WAV</span>
+            <span className="text-text-muted/60">·</span>
+            <span className="font-brand text-[9px] tracking-[0.08em] normal-case">
+              {(selectedBounce?.bounce_path.split(/[/\\]/).pop() ?? '').slice(-32)}
+            </span>
+          </div>
+        </div>
+
+        {/* Help hint */}
+        <div className="mt-2 font-brand text-[9px] uppercase tracking-[0.12em] text-text-muted">
+          Double-click or M: add marker · N/P: prev/next · Scroll: zoom
+        </div>
+      </div>
 
       {/* Marker List */}
       <MarkerList
@@ -513,3 +588,53 @@ export function TimelineTab({ project, bounces }: TimelineTabProps) {
     </div>
   );
 }
+
+// ─── Helpers / sub-components ────────────────────────────────────
+
+function formatTimecode(seconds: number): string {
+  if (!isFinite(seconds) || seconds < 0) return '0:00';
+  const m = Math.floor(seconds / 60);
+  const s = Math.floor(seconds % 60);
+  return `${m}:${s.toString().padStart(2, '0')}`;
+}
+
+function formatBounceDate(iso: string): string {
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return '';
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+
+/** Live playhead timecode with green-glow when audio is playing. */
+const Timecode = memo(({ audioElement }: { audioElement: HTMLAudioElement }) => {
+  const [time, setTime] = useState(audioElement.currentTime);
+  const [isPlaying, setIsPlaying] = useState(!audioElement.paused);
+
+  useEffect(() => {
+    const onTime = () => setTime(audioElement.currentTime);
+    const onPlay = () => setIsPlaying(true);
+    const onPause = () => setIsPlaying(false);
+    audioElement.addEventListener('timeupdate', onTime);
+    audioElement.addEventListener('play', onPlay);
+    audioElement.addEventListener('pause', onPause);
+    return () => {
+      audioElement.removeEventListener('timeupdate', onTime);
+      audioElement.removeEventListener('play', onPlay);
+      audioElement.removeEventListener('pause', onPause);
+    };
+  }, [audioElement]);
+
+  const ms = Math.floor((time % 1) * 1000);
+  const tc = `${formatTimecode(time)}.${ms.toString().padStart(3, '0')}`;
+  return (
+    <span
+      className="font-brand text-base font-bold tracking-[0.08em] tabular-nums"
+      style={{
+        color: isPlaying ? '#34D399' : '#A1A1AA',
+        textShadow: isPlaying ? '0 0 6px rgba(52,211,153,.35)' : 'none',
+      }}
+    >
+      {tc}
+    </span>
+  );
+});
+Timecode.displayName = 'Timecode';

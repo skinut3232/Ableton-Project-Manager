@@ -23,6 +23,7 @@ interface LibraryState {
   tableSortDir: 'asc' | 'desc';
   activeCollectionId: number | null;
   selectedProjectIds: number[];
+  sidebarWidth: number;
 
   setSearchQuery: (query: string) => void;
   setSortBy: (sort: string) => void;
@@ -37,6 +38,7 @@ interface LibraryState {
   toggleColumn: (column: TableColumnKey) => void;
   setTableSort: (sortBy: string, dir: 'asc' | 'desc') => void;
   setActiveCollectionId: (id: number | null) => void;
+  setSidebarWidth: (px: number) => void;
   toggleProjectSelection: (id: number) => void;
   selectRange: (fromId: number, toId: number, allIds: number[]) => void;
   selectAll: (ids: number[]) => void;
@@ -67,6 +69,7 @@ export const useLibraryStore = create<LibraryState>()(
       tableSortDir: 'desc',
       activeCollectionId: null,
       selectedProjectIds: [],
+      sidebarWidth: 240,
 
       setSearchQuery: (query) => set({ searchQuery: query }),
       setSortBy: (sort) => set({ sortBy: sort }),
@@ -96,6 +99,9 @@ export const useLibraryStore = create<LibraryState>()(
       setTableSort: (sortBy, dir) => set({ sortBy, tableSortDir: dir }),
 
       setActiveCollectionId: (id) => set({ activeCollectionId: id }),
+
+      setSidebarWidth: (px) =>
+        set({ sidebarWidth: Math.min(500, Math.max(200, Math.round(px))) }),
 
       toggleProjectSelection: (id) =>
         set((state) => {
@@ -204,6 +210,7 @@ export const useLibraryStore = create<LibraryState>()(
         viewMode: state.viewMode,
         visibleColumns: state.visibleColumns,
         tableSortDir: state.tableSortDir,
+        sidebarWidth: state.sidebarWidth,
       }),
       merge: (persisted, current) => {
         const merged = { ...current, ...(persisted as object) };

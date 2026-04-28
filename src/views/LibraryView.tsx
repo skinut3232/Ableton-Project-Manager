@@ -23,6 +23,7 @@ export function LibraryView() {
   const navigate = useNavigate();
   const searchQuery = useLibraryStore((s) => s.searchQuery);
   const viewMode = useLibraryStore((s) => s.viewMode);
+  const statusFilters = useLibraryStore((s) => s.statusFilters);
   const [showQuickCreate, setShowQuickCreate] = useState(false);
   const activeCollectionId = useLibraryStore((s) => s.activeCollectionId);
   const setActiveCollectionId = useLibraryStore((s) => s.setActiveCollectionId);
@@ -92,6 +93,16 @@ export function LibraryView() {
     );
   }
 
+  // Heading title reflects active filter scope.
+  const headingTitle = (() => {
+    if (searchQuery.trim()) return `"${searchQuery.trim()}"`;
+    if (activeCollectionId !== null) return 'Collection';
+    if (statusFilters.length === 1) return statusFilters[0];
+    if (statusFilters.length > 1) return `${statusFilters.length} statuses`;
+    return 'All projects';
+  })();
+  const projectCount = projects?.length ?? 0;
+
   return (
     <div className="space-y-4">
       <TopBar
@@ -99,7 +110,9 @@ export function LibraryView() {
         onAddProject={handleAddProject}
         onRandomProject={handleRandomProject}
         onNewProject={() => setShowQuickCreate(true)}
-        projectCount={projects?.length ?? 0}
+        onRescan={handleRefresh}
+        isRescanning={refreshLibrary.isPending}
+        projectCount={projectCount}
       />
       {activeCollectionId !== null && (
         <div className="flex items-center gap-2">
@@ -113,6 +126,22 @@ export function LibraryView() {
         </div>
       )}
       <FilterBar />
+
+      {/* Heading row — studio-panel mono labels */}
+      <div className="flex items-baseline justify-between gap-4 border-b border-border-default pb-3">
+        <div>
+          <div className="font-brand text-[9px] uppercase tracking-[0.2em] text-brand-400">
+            [ Library · {projectCount} {projectCount === 1 ? 'project' : 'projects'} ]
+          </div>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-text-primary">
+            {headingTitle}
+          </h1>
+        </div>
+        <div className="flex items-center gap-1.5 font-brand text-[9px] uppercase tracking-[0.16em] text-text-muted">
+          <span className="h-1.5 w-1.5 rounded-full bg-green-400 shadow-[0_0_6px_#34D399]" />
+          <span>Local · SQLite FTS5</span>
+        </div>
+      </div>
 
       {refreshLibrary.isPending && !projects?.length ? (
         <div>

@@ -1,23 +1,27 @@
+import { useState, useRef, useEffect } from 'react';
 import { RatingStars } from '../ui/RatingStars';
 import { CoverImage } from '../ui/CoverImage';
 import { CoverLightbox } from '../cover/CoverLightbox';
 import { ChangeCoverModal } from '../cover/ChangeCoverModal';
+import { StatusBadge } from '../ui/StatusBadge';
 import { PROJECT_STATUSES, MUSICAL_KEYS } from '../../lib/constants';
-import { formatTimestamp } from '../../lib/utils';
-import type { Project } from '../../types';
-import { useState, useRef, useEffect } from 'react';
+import { formatTimestamp, getRelativeTime } from '../../lib/utils';
+import type { Project, Bounce, Session, ProjectStatus } from '../../types';
 import { generateSongName } from '../../lib/songNameGenerator';
 
 interface ProjectHeaderProps {
   project: Project;
+  bounces?: Bounce[];
+  sessions?: Session[];
   onUpdate: (field: string, value: unknown) => void;
 }
 
-export function ProjectHeader({ project, onUpdate }: ProjectHeaderProps) {
+export function ProjectHeader({ project, bounces = [], sessions = [], onUpdate }: ProjectHeaderProps) {
   const [showLightbox, setShowLightbox] = useState(false);
   const [showCoverModal, setShowCoverModal] = useState(false);
   const [editingName, setEditingName] = useState(false);
   const [nameValue, setNameValue] = useState(project.name);
+  const [editingStatus, setEditingStatus] = useState(false);
   const nameInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -41,18 +45,30 @@ export function ProjectHeader({ project, onUpdate }: ProjectHeaderProps) {
     }
   };
 
+  const primaryBounce = bounces[0];
+  const durationLabel = primaryBounce?.duration_seconds != null
+    ? formatDuration(primaryBounce.duration_seconds)
+    : '—';
+  const lastWorkedLabel = project.last_worked_on ? getRelativeTime(project.last_worked_on) : '—';
+
   return (
     <div className="flex gap-6">
-      {/* Artwork */}
-      <div className="relative group">
-        <CoverImage
-          project={project}
-          size="lg"
-          className="shrink-0 rounded-lg"
-          onClick={() => setShowLightbox(true)}
-          showLock
-        />
-        <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center rounded-lg cursor-pointer"
+      {/* Framed cover */}
+      <div className="relative shrink-0 group">
+        <div
+          className="rounded-xl border border-border-default bg-gradient-to-b from-bg-elevated to-bg-secondary p-1.5"
+          style={{ boxShadow: 'inset 0 1px 0 rgba(255,255,255,.04), 0 12px 30px rgba(0,0,0,.5)' }}
+        >
+          <CoverImage
+            project={project}
+            size="lg"
+            className="rounded-lg"
+            onClick={() => setShowLightbox(true)}
+            showLock
+          />
+        </div>
+        <div
+          className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center rounded-xl cursor-pointer"
           onClick={() => setShowLightbox(true)}
         >
           <span className="text-xs text-white">View cover</span>
@@ -73,11 +89,39 @@ export function ProjectHeader({ project, onUpdate }: ProjectHeaderProps) {
         />
       )}
 
-      {/* Info */}
+      {/* Info column */}
       <div className="flex-1 min-w-0">
-        <div className="flex items-start justify-between gap-4 mb-3">
+        {/* Mono section label + status pill */}
+        <div className="mb-2 flex items-center gap-2.5">
+          <span className="font-brand text-[10px] uppercase tracking-[0.2em] text-brand-400">
+            [ Project{project.genre_label ? ` · ${project.genre_label}` : ''} / {project.name} ]
+          </span>
+          <button
+            onClick={() => setEditingStatus(!editingStatus)}
+            className="cursor-pointer transition-opacity hover:opacity-80"
+            title="Click to change status"
+          >
+            <StatusBadge status={project.status as ProjectStatus} size="md" />
+          </button>
+          {editingStatus && (
+            <select
+              autoFocus
+              value={project.status}
+              onChange={(e) => { onUpdate('status', e.target.value); setEditingStatus(false); }}
+              onBlur={() => setEditingStatus(false)}
+              className="rounded-md border border-border-default bg-bg-primary px-2 py-1 text-xs text-text-primary focus:border-brand-500 focus:outline-none"
+            >
+              {PROJECT_STATUSES.map((s) => (
+                <option key={s} value={s}>{s}</option>
+              ))}
+            </select>
+          )}
+        </div>
+
+        {/* Big H1 — click to rename */}
+        <div className="mb-3">
           {editingName ? (
-            <div className="flex items-center gap-2 w-full">
+            <div className="flex items-center gap-2">
               <input
                 ref={nameInputRef}
                 value={nameValue}
@@ -87,13 +131,13 @@ export function ProjectHeader({ project, onUpdate }: ProjectHeaderProps) {
                   if (e.key === 'Enter') commitName();
                   if (e.key === 'Escape') { setNameValue(project.name); setEditingName(false); }
                 }}
-                className="text-2xl font-bold text-text-primary bg-bg-elevated border border-border-default rounded-lg px-2 py-0.5 focus:border-brand-500 focus:outline-none flex-1 min-w-0"
+                className="flex-1 min-w-0 rounded-lg border border-border-default bg-bg-elevated px-2 py-0.5 text-3xl font-bold tracking-tight text-text-primary focus:border-brand-500 focus:outline-none"
               />
               <button
                 type="button"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => setNameValue(generateSongName())}
-                className="shrink-0 flex items-center gap-1 rounded-lg border border-border-default bg-bg-elevated px-2 py-1 text-[10px] text-text-secondary hover:text-text-primary hover:border-text-muted transition-colors"
+                className="shrink-0 flex items-center gap-1 rounded-md border border-border-default bg-bg-elevated px-2 py-1 text-[10px] text-text-secondary hover:text-text-primary hover:border-text-muted transition-colors"
                 title="Generate a random song name"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" className="w-3 h-3">
@@ -104,7 +148,7 @@ export function ProjectHeader({ project, onUpdate }: ProjectHeaderProps) {
             </div>
           ) : (
             <h1
-              className="text-2xl font-bold text-text-primary truncate cursor-pointer hover:text-text-secondary transition-colors"
+              className="cursor-pointer truncate text-3xl font-bold tracking-tight text-text-primary transition-colors hover:text-text-secondary"
               onClick={() => setEditingName(true)}
               title="Click to rename"
             >
@@ -113,57 +157,63 @@ export function ProjectHeader({ project, onUpdate }: ProjectHeaderProps) {
           )}
         </div>
 
-        <div className="flex items-center gap-3 mb-3">
-          {/* Status dropdown */}
-          <select
-            value={project.status}
-            onChange={(e) => onUpdate('status', e.target.value)}
-            className="rounded-lg border border-border-default bg-bg-elevated px-2 py-1 text-sm text-text-primary focus:border-brand-500 focus:outline-none"
-          >
-            {PROJECT_STATUSES.map((s) => (
-              <option key={s} value={s}>{s}</option>
-            ))}
-          </select>
-
-          {/* In Rotation toggle */}
-          <button
-            onClick={() => onUpdate('inRotation', !project.in_rotation)}
-            className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-colors ${
-              project.in_rotation
-                ? 'bg-green-600/20 text-green-400 border border-green-500/30'
-                : 'bg-bg-elevated text-text-muted hover:text-text-secondary'
-            }`}
-          >
-            <span className={`h-2 w-2 rounded-full ${project.in_rotation ? 'bg-green-400' : 'bg-text-muted'}`} />
-            In Rotation
-          </button>
-
-          {/* Archive toggle */}
-          <button
-            onClick={() => onUpdate('archived', !project.archived)}
-            className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
-              project.archived
-                ? 'bg-bg-surface text-text-primary'
-                : 'bg-bg-elevated text-text-muted hover:text-text-secondary'
-            }`}
-          >
-            {project.archived ? 'Archived' : 'Archive'}
-          </button>
+        {/* Hardware metadata strip — 6 cells */}
+        <div
+          className="mb-3 grid grid-cols-6 overflow-hidden rounded-md border border-border-default bg-bg-primary"
+          style={{ boxShadow: 'inset 0 1px 0 rgba(255,255,255,.02)' }}
+        >
+          <MetaCellEditableNumber
+            label="BPM"
+            value={project.bpm}
+            accent="#A78BFA"
+            onCommit={(v) => onUpdate('bpm', v)}
+          />
+          <MetaCellEditableSelect
+            label="Key"
+            value={project.musical_key}
+            options={MUSICAL_KEYS}
+            accent="#60A5FA"
+            onCommit={(v) => onUpdate('musicalKey', v)}
+          />
+          <MetaCellEditableText
+            label="Genre"
+            value={project.genre_label}
+            onCommit={(v) => onUpdate('genreLabel', v)}
+          />
+          <MetaCell label="Duration" value={durationLabel} />
+          <MetaCell label="Last Worked" value={lastWorkedLabel} />
+          <MetaCell label="Sessions" value={String(sessions.length)} isLast />
         </div>
 
-        {/* Rating */}
-        <div className="flex items-center gap-3 mb-3">
+        {/* Rating + action pills row */}
+        <div className="flex flex-wrap items-center gap-3">
           <RatingStars
             rating={project.rating}
             onChange={(r) => onUpdate('rating', r || null)}
             size="md"
           />
+          <div className="h-4 w-px bg-border-default" />
+          <ActionPill
+            active={project.in_rotation}
+            onClick={() => onUpdate('inRotation', !project.in_rotation)}
+            activeColor="#34D399"
+          >
+            {project.in_rotation ? '● In Rotation' : '○ In Rotation'}
+          </ActionPill>
+          <ActionPill
+            active={project.archived}
+            onClick={() => onUpdate('archived', !project.archived)}
+          >
+            {project.archived ? 'Archived' : 'Archive'}
+          </ActionPill>
         </div>
 
-        {/* Progress slider */}
-        <div className="flex items-center gap-3 mb-3">
-          <label className="text-xs text-text-muted shrink-0">Done:</label>
-          <div className="flex items-center gap-3 flex-1 max-w-xs">
+        {/* Progress slider — kept below the strip */}
+        <div className="mt-3 flex items-center gap-3">
+          <label className="font-brand text-[9px] uppercase tracking-[0.16em] text-text-muted shrink-0">
+            Done
+          </label>
+          <div className="flex flex-1 max-w-xs items-center gap-3">
             <input
               type="range"
               min={0}
@@ -171,8 +221,7 @@ export function ProjectHeader({ project, onUpdate }: ProjectHeaderProps) {
               step={5}
               value={project.progress ?? 0}
               onChange={(e) => onUpdate('progress', parseInt(e.target.value))}
-              className="flex-1 h-1.5 rounded-full appearance-none cursor-pointer
-                bg-bg-surface
+              className="h-1.5 flex-1 cursor-pointer appearance-none rounded-full bg-bg-surface
                 [&::-webkit-slider-thumb]:appearance-none
                 [&::-webkit-slider-thumb]:h-4
                 [&::-webkit-slider-thumb]:w-4
@@ -182,7 +231,7 @@ export function ProjectHeader({ project, onUpdate }: ProjectHeaderProps) {
                 [&::-webkit-slider-thumb]:shadow-[0_0_8px_rgba(139,92,246,0.5)]
                 [&::-webkit-slider-thumb]:transition-colors"
             />
-            <span className={`text-sm font-medium w-10 text-right ${
+            <span className={`w-10 text-right font-brand text-xs ${
               project.progress == null ? 'text-text-muted' : 'text-text-primary'
             }`}>
               {project.progress != null ? `${project.progress}%` : '—'}
@@ -190,48 +239,131 @@ export function ProjectHeader({ project, onUpdate }: ProjectHeaderProps) {
           </div>
         </div>
 
-        {/* BPM, Key & Genre */}
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1.5">
-            <label className="text-xs text-text-muted">BPM:</label>
-            <input
-              type="number"
-              value={project.bpm ?? ''}
-              onChange={(e) => onUpdate('bpm', e.target.value ? parseFloat(e.target.value) : null)}
-              className="w-16 rounded border border-border-default bg-bg-elevated px-2 py-0.5 text-sm text-text-primary focus:border-brand-500 focus:outline-none"
-              placeholder="&#8212;"
-            />
-          </div>
-          <div className="flex items-center gap-1.5">
-            <label className="text-xs text-text-muted">Key:</label>
-            <select
-              value={project.musical_key}
-              onChange={(e) => onUpdate('musicalKey', e.target.value)}
-              className="rounded border border-border-default bg-bg-elevated px-2 py-0.5 text-sm text-text-primary focus:border-brand-500 focus:outline-none"
-            >
-              {MUSICAL_KEYS.map((k) => (
-                <option key={k} value={k}>{k || '—'}</option>
-              ))}
-            </select>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <label className="text-xs text-text-muted">Genre:</label>
-            <input
-              type="text"
-              value={project.genre_label}
-              onChange={(e) => onUpdate('genreLabel', e.target.value)}
-              className="w-32 rounded border border-border-default bg-bg-elevated px-2 py-0.5 text-sm text-text-primary focus:border-brand-500 focus:outline-none"
-              placeholder="&#8212;"
-            />
-          </div>
-        </div>
-
         {project.last_worked_on && (
-          <p className="text-xs text-text-muted mt-2">
+          <p className="mt-2 text-xs text-text-muted">
             Last worked on: {formatTimestamp(project.last_worked_on)}
           </p>
         )}
       </div>
     </div>
   );
+}
+
+// ─── Metadata strip cells ────────────────────────────────────────
+
+function MetaCell({ label, value, accent = '#FAFAFA', isLast = false }: {
+  label: string;
+  value: string;
+  accent?: string;
+  isLast?: boolean;
+}) {
+  return (
+    <div className={`px-3 py-2.5 ${isLast ? '' : 'border-r border-border-default'}`}>
+      <div className="font-brand text-[9px] uppercase tracking-[0.16em] text-text-muted mb-1">
+        {label}
+      </div>
+      <div className="font-brand text-sm font-semibold truncate" style={{ color: accent }}>
+        {value}
+      </div>
+    </div>
+  );
+}
+
+function MetaCellEditableNumber({ label, value, accent, onCommit }: {
+  label: string;
+  value: number | null;
+  accent: string;
+  onCommit: (v: number | null) => void;
+}) {
+  return (
+    <div className="border-r border-border-default px-3 py-2.5">
+      <div className="font-brand text-[9px] uppercase tracking-[0.16em] text-text-muted mb-1">
+        {label}
+      </div>
+      <input
+        type="number"
+        value={value ?? ''}
+        onChange={(e) => onCommit(e.target.value ? parseFloat(e.target.value) : null)}
+        placeholder="—"
+        className="w-full bg-transparent font-brand text-sm font-semibold outline-none"
+        style={{ color: value != null ? accent : '#52525B' }}
+      />
+    </div>
+  );
+}
+
+function MetaCellEditableSelect({ label, value, options, accent, onCommit }: {
+  label: string;
+  value: string;
+  options: readonly string[];
+  accent: string;
+  onCommit: (v: string) => void;
+}) {
+  return (
+    <div className="border-r border-border-default px-3 py-2.5">
+      <div className="font-brand text-[9px] uppercase tracking-[0.16em] text-text-muted mb-1">
+        {label}
+      </div>
+      <select
+        value={value}
+        onChange={(e) => onCommit(e.target.value)}
+        className="-ml-1 w-[calc(100%+0.25rem)] cursor-pointer bg-transparent font-brand text-sm font-semibold outline-none"
+        style={{ color: value ? accent : '#52525B' }}
+      >
+        {options.map((k) => (
+          <option key={k} value={k} className="bg-bg-elevated">
+            {k || '—'}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
+function MetaCellEditableText({ label, value, onCommit }: {
+  label: string;
+  value: string;
+  onCommit: (v: string) => void;
+}) {
+  return (
+    <div className="border-r border-border-default px-3 py-2.5">
+      <div className="font-brand text-[9px] uppercase tracking-[0.16em] text-text-muted mb-1">
+        {label}
+      </div>
+      <input
+        type="text"
+        value={value}
+        onChange={(e) => onCommit(e.target.value)}
+        placeholder="—"
+        className="w-full bg-transparent font-brand text-sm font-semibold text-text-primary outline-none placeholder:text-text-muted"
+      />
+    </div>
+  );
+}
+
+function ActionPill({ children, active, onClick, activeColor }: {
+  children: React.ReactNode;
+  active?: boolean;
+  onClick: () => void;
+  activeColor?: string;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className={`rounded-md border px-2.5 py-1 font-brand text-[10px] uppercase tracking-[0.12em] transition-colors ${
+        active
+          ? 'border-brand-400/30 bg-brand-400/10 text-text-primary'
+          : 'border-border-default bg-bg-elevated text-text-muted hover:text-text-secondary'
+      }`}
+      style={active && activeColor ? { color: activeColor, borderColor: `${activeColor}40` } : undefined}
+    >
+      {children}
+    </button>
+  );
+}
+
+function formatDuration(seconds: number): string {
+  const m = Math.floor(seconds / 60);
+  const s = Math.floor(seconds % 60);
+  return `${m}:${s.toString().padStart(2, '0')}`;
 }
