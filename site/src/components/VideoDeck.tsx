@@ -13,8 +13,13 @@ export default function VideoDeck() {
   const toggle = () => {
     const v = videoRef.current;
     if (!v) return;
-    if (v.paused) { v.play(); setPlaying(true); }
-    else          { v.pause(); setPlaying(false); }
+    if (v.paused) {
+      v.play().catch(() => setPlaying(false));
+      setPlaying(true);
+    } else {
+      v.pause();
+      setPlaying(false);
+    }
   };
 
   const fmt = (s: number) => {
@@ -110,6 +115,7 @@ export default function VideoDeck() {
             {!playing && (
               <button
                 onClick={toggle}
+                aria-label="Play demo video"
                 style={{
                   position: "absolute", inset: 0, display: "grid", placeItems: "center",
                   background: "linear-gradient(180deg, rgba(11,11,16,.4), rgba(11,11,16,.7))",
@@ -172,10 +178,10 @@ export default function VideoDeck() {
             alignItems: "center", marginTop: 20, padding: "0 4px",
           }}>
             <div style={{ display: "flex", gap: 6 }}>
-              <TransportBtn onClick={() => { const v = videoRef.current; if (v) v.currentTime = 0; }} sym="⏮"/>
-              <TransportBtn onClick={toggle} primary active={playing} sym={playing ? "❚❚" : "▶"}/>
-              <TransportBtn onClick={() => { const v = videoRef.current; if (v) v.currentTime = Math.max(0, v.currentTime - 10); }} sym="⏪"/>
-              <TransportBtn onClick={() => { const v = videoRef.current; if (v) v.currentTime = Math.min(v.duration || 0, v.currentTime + 10); }} sym="⏩"/>
+              <TransportBtn onClick={() => { const v = videoRef.current; if (v) v.currentTime = 0; }} sym="⏮" label="Restart"/>
+              <TransportBtn onClick={toggle} primary active={playing} sym={playing ? "❚❚" : "▶"} label={playing ? "Pause" : "Play"}/>
+              <TransportBtn onClick={() => { const v = videoRef.current; if (v) v.currentTime = Math.max(0, v.currentTime - 10); }} sym="⏪" label="Back 10 seconds"/>
+              <TransportBtn onClick={() => { const v = videoRef.current; if (v) v.currentTime = Math.min(v.duration || 0, v.currentTime + 10); }} sym="⏩" label="Forward 10 seconds"/>
             </div>
 
             {/* Scrub bar */}
@@ -288,14 +294,16 @@ function TransportBtn({
   onClick,
   primary,
   active,
+  label,
 }: {
   sym: string;
   onClick?: () => void;
   primary?: boolean;
   active?: boolean;
+  label: string;
 }) {
   return (
-    <button onClick={onClick} style={{
+    <button onClick={onClick} aria-label={label} style={{
       width: primary ? 44 : 34, height: 34, borderRadius: 5,
       background: active
         ? "linear-gradient(180deg, #7C3AED, #5B21B6)"

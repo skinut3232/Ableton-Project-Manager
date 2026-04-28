@@ -87,7 +87,7 @@ export default function MiniLibrary({ accent = "#8B5CF6", compact = false }: Min
   return (
     <div style={{
       background: "#0E0E13", border: "1px solid #22222A", borderRadius: 10,
-      fontFamily: "var(--mono)", color: "#FAFAFA", overflow: "hidden",
+      fontFamily: "var(--font-mono)", color: "#FAFAFA", overflow: "hidden",
     }}>
       {/* Topbar */}
       <div style={{ display: "flex", gap: 10, padding: 12, borderBottom: "1px solid #1E1E26", alignItems: "center" }}>
