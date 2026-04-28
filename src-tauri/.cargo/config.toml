@@ -1,0 +1,6 @@
+# Share master's cargo target dir so worktree builds reuse compiled deps.
+# Without this, every fresh worktree rebuilds rusqlite/image/tauri from
+# scratch (~10 min). Cargo's target-dir lock handles concurrent worktree
+# builds safely.
+[build]
+target-dir = "../../../../src-tauri/target"

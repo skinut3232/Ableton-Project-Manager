@@ -23,6 +23,7 @@ export function LibraryView() {
   const navigate = useNavigate();
   const searchQuery = useLibraryStore((s) => s.searchQuery);
   const viewMode = useLibraryStore((s) => s.viewMode);
+  const statusFilters = useLibraryStore((s) => s.statusFilters);
   const [showQuickCreate, setShowQuickCreate] = useState(false);
   const activeCollectionId = useLibraryStore((s) => s.activeCollectionId);
   const setActiveCollectionId = useLibraryStore((s) => s.setActiveCollectionId);
@@ -93,7 +94,6 @@ export function LibraryView() {
   }
 
   // Heading title reflects active filter scope.
-  const statusFilters = useLibraryStore((s) => s.statusFilters);
   const headingTitle = (() => {
     if (searchQuery.trim()) return `"${searchQuery.trim()}"`;
     if (activeCollectionId !== null) return 'Collection';

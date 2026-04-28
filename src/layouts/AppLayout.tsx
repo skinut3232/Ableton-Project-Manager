@@ -26,11 +26,31 @@ export function AppLayout() {
   const navigate = useNavigate();
   const location = useLocation();
   const setSearchQuery = useLibraryStore((s) => s.setSearchQuery);
+  const sidebarWidth = useLibraryStore((s) => s.sidebarWidth);
+  const setSidebarWidth = useLibraryStore((s) => s.setSidebarWidth);
   const { data: license } = useLicenseStatus();
   const { data: projects } = useProjects();
   const queryClient = useQueryClient();
   const isLibraryRoute = location.pathname === '/' || location.pathname === '/library';
   const projectCount = projects?.length ?? 0;
+
+  // Drag-to-resize sidebar.
+  const [isResizing, setIsResizing] = useState(false);
+  useEffect(() => {
+    if (!isResizing) return;
+    const onMove = (e: MouseEvent) => setSidebarWidth(e.clientX);
+    const onUp = () => setIsResizing(false);
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+    document.body.style.userSelect = 'none';
+    document.body.style.cursor = 'col-resize';
+    return () => {
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+      document.body.style.userSelect = '';
+      document.body.style.cursor = '';
+    };
+  }, [isResizing, setSidebarWidth]);
 
   // Global scan progress listener — works on every page (Settings, Library, etc.)
   const [scanProgress, setScanProgress] = useState<ScanProgress | null>(null);
@@ -114,8 +134,11 @@ export function AppLayout() {
       {/* Global scan progress overlay — shows on any page */}
       {scanProgress && <ScanProgressModal progress={scanProgress} />}
 
-      {/* Sidebar — studio-panel direction */}
-      <nav className="flex w-60 shrink-0 flex-col border-r border-border-default bg-gradient-to-b from-bg-secondary to-bg-primary">
+      {/* Sidebar — studio-panel direction, drag-to-resize */}
+      <nav
+        className="relative flex shrink-0 flex-col border-r border-border-default bg-gradient-to-b from-bg-secondary to-bg-primary"
+        style={{ width: sidebarWidth }}
+      >
         {/* Brand chip */}
         <div className="border-b border-border-default px-4 py-3.5">
           <div className="flex items-center gap-2.5">
@@ -217,6 +240,19 @@ export function AppLayout() {
         <div className="border-t border-border-default px-4 py-2.5">
           <SyncIndicator />
         </div>
+
+        {/* Drag-to-resize handle — thin strip on the right edge */}
+        <div
+          onMouseDown={(e) => {
+            e.preventDefault();
+            setIsResizing(true);
+          }}
+          onDoubleClick={() => setSidebarWidth(240)}
+          title="Drag to resize · double-click to reset"
+          className={`absolute right-0 top-0 z-10 h-full w-1.5 cursor-col-resize transition-colors ${
+            isResizing ? 'bg-brand-400/60' : 'hover:bg-brand-400/40'
+          }`}
+        />
       </nav>
 
       {/* Main content */}
