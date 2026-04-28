@@ -1,62 +1,73 @@
-"use client";
-
-import { motion } from "framer-motion";
-import Container from "./ui/Container";
+import PanelHeader from "./studio/PanelHeader";
 import { PILLARS } from "@/lib/constants";
-import { fadeInUp } from "@/lib/animations";
+
+const SYMBOLS = ["▢", "◇", "◯"];
 
 export default function Pillars() {
   return (
-    <section className="py-20">
-      <Container>
-        <div className="grid grid-cols-1 gap-8 sm:grid-cols-3">
-          {PILLARS.map((pillar, i) => (
-            <motion.div
-              key={pillar.title}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, margin: "-80px" }}
-              variants={fadeInUp}
+    <section style={{ padding: "80px 56px", borderBottom: "1px solid #1A1A22" }}>
+      <div style={{ maxWidth: 1280, margin: "0 auto" }}>
+        <PanelHeader number="03" title="PILLARS" />
+
+        <div className="grid" style={{ gridTemplateColumns: "repeat(3, 1fr)", gap: 12 }}>
+          {PILLARS.map((p, i) => (
+            <div
+              key={p.title}
+              style={{
+                background: "#11111A",
+                border: "1px solid #1E1E26",
+                borderRadius: 8,
+                padding: 22,
+                position: "relative",
+              }}
             >
-              <div className="mb-4 flex h-20 w-20 items-center justify-center rounded-lg border border-border bg-surface">
-                {i === 0 && <CrateIcon />}
-                {i === 1 && <ScanIcon />}
-                {i === 2 && <BoltIcon />}
+              <div
+                style={{
+                  position: "absolute",
+                  top: 8,
+                  right: 10,
+                  fontSize: 9,
+                  color: "#3F3F46",
+                  letterSpacing: 1.5,
+                }}
+              >
+                0{i + 1}
               </div>
-              <h3 className="text-[15px] font-semibold text-heading-secondary">
-                {pillar.title}
-              </h3>
-              <p className="mt-2 text-[13px] leading-relaxed text-body">
-                {pillar.description}
-              </p>
-            </motion.div>
+              <div
+                style={{
+                  width: 36,
+                  height: 36,
+                  borderRadius: 6,
+                  background: "radial-gradient(circle at 30% 30%, #2A2A35, #0E0E13)",
+                  border: "1px solid #2A2A35",
+                  display: "grid",
+                  placeItems: "center",
+                  marginBottom: 16,
+                  color: "#A78BFA",
+                  fontSize: 16,
+                  fontFamily: "var(--font-mono)",
+                  boxShadow: "inset 0 0 8px rgba(167,139,250,.12)",
+                }}
+              >
+                {SYMBOLS[i] ?? "▢"}
+              </div>
+              <div
+                style={{
+                  fontSize: 15,
+                  fontWeight: 600,
+                  marginBottom: 8,
+                  color: "#E4E4E7",
+                }}
+              >
+                {p.title}
+              </div>
+              <div style={{ fontSize: 12, color: "#71717A", lineHeight: 1.6 }}>
+                {p.description}
+              </div>
+            </div>
           ))}
         </div>
-      </Container>
+      </div>
     </section>
-  );
-}
-
-function CrateIcon() {
-  return (
-    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-heading-secondary">
-      <path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-function ScanIcon() {
-  return (
-    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-heading-secondary">
-      <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-function BoltIcon() {
-  return (
-    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-heading-secondary">
-      <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
   );
 }
