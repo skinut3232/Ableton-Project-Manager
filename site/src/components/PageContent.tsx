@@ -7,6 +7,7 @@ import VideoDeck from "./VideoDeck";
 import Pillars from "./Pillars";
 import PainSection from "./PainSection";
 import Features from "./Features";
+import MiniLibrarySection from "./MiniLibrarySection";
 import Pricing from "./Pricing";
 import Comparison from "./Comparison";
 import Roadmap from "./Roadmap";
@@ -29,6 +30,7 @@ export default function PageContent() {
         <Pillars />
         <PainSection />
         <Features />
+        <MiniLibrarySection />
         <Comparison />
         <Pricing onCtaClick={openTrialModal} />
         <Roadmap />
