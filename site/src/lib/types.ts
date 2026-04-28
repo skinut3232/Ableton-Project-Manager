@@ -33,7 +33,7 @@ export interface ComparisonRow {
 export interface RoadmapItem {
   phase: string;
   description: string;
-  opacity: "opacity-100" | "opacity-60" | "opacity-35";
+  opacity: "opacity-100" | "opacity-60" | "opacity-40";
 }
 
 export interface FAQItem {
