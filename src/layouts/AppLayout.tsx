@@ -15,6 +15,8 @@ import { useRestoreSession } from '../hooks/useAuth';
 import { isModKey } from '../lib/platform';
 import { CollectionsList } from '../components/collections/CollectionsList';
 import { LibrarySidebar } from '../components/library/LibrarySidebar';
+import { RecentProjects } from '../components/library/RecentProjects';
+import { ScanStatusIndicator } from '../components/library/ScanStatusIndicator';
 import { UpdateBanner } from '../components/ui/UpdateBanner';
 import { useLicenseStatus } from '../hooks/useLicense';
 import { openUrl } from '@tauri-apps/plugin-opener';
@@ -32,6 +34,7 @@ export function AppLayout() {
   const { data: projects } = useProjects();
   const queryClient = useQueryClient();
   const isLibraryRoute = location.pathname === '/' || location.pathname === '/library';
+  const isProjectRoute = location.pathname.startsWith('/project/');
   const projectCount = projects?.length ?? 0;
 
   // Drag-to-resize sidebar.
@@ -201,6 +204,9 @@ export function AppLayout() {
           {/* Library filter sections — only on Library route */}
           {isLibraryRoute && <LibrarySidebar />}
 
+          {/* Recent projects — only on Project Detail route */}
+          {isProjectRoute && <RecentProjects />}
+
           {/* Collections */}
           <div className="border-t border-border-default pt-3">
             <CollectionsList />
@@ -236,8 +242,9 @@ export function AppLayout() {
           )}
         </div>
 
-        {/* Telemetry strip */}
-        <div className="border-t border-border-default px-4 py-2.5">
+        {/* Telemetry strip — scan status + sync */}
+        <div className="space-y-2 border-t border-border-default px-4 py-2.5">
+          <ScanStatusIndicator />
           <SyncIndicator />
         </div>
 
