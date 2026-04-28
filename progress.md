@@ -1,7 +1,9 @@
 # Progress — SetCrate
-> Last updated: 2026-04-12
+> Last updated: 2026-04-28
 
 ## Completed
+- [x] **Studio Panel landing site redesign** — full port of `site/` (Next.js 16) to hardware/console aesthetic from Claude Design handoff (direction A). 23 commits, PR #3 merged at `da64356`, synced to standalone `setcrate-site` repo at `6e09087` for Vercel auto-deploy. New: VideoDeck (tape-deck wrapping CDN demo), MiniLibrary (interactive search/filter/sort), 6 shared studio primitives, FeatureRow. Ported: Nav / Hero (console rack with knobs/VU meters/scanning display) / Pillars / PainSection / Features / Comparison / Pricing / Roadmap / FAQ / FinalCTA / Footer. Dropped 7 legacy components (HeroScreenshot, HeroVideo, SplitHeader, AccordionItem, Container, ScreenshotPlaceholder, SectionHeading). JetBrains Mono now default body font globally. — 2026-04-28b
+- [x] **Studio Panel desktop polish** — 5 phases + bonus 2.5 (real WAV peaks pipeline). Library shell + cards + project detail header + Timeline tab + sidebar telemetry. Migration v14 for `bounces.peaks`. PR #2 merged at `4ddcfae`. — 2026-04-28
 - [x] macOS universal binary (Phase 1) — CI workflows, Entitlements.plist, tauri.conf.json, v1.3.0-beta.1 — 2026-04-04
 - [x] Hero video restored on landing site — 2026-03-28
 - [x] MIDI piano roll scan loading screen, background thread scanning, global scan overlay — 2026-03-26
@@ -30,6 +32,10 @@
 - [ ] `device_trials` Supabase migration not created — Rust code references it for trial anti-reset sync but migration doesn't exist
 
 ## Key Decisions
+- Landing site primary body font Inter → JetBrains Mono globally (Inter retained only for `.legal-content`); accent gradient `#6366F1 → #7C3AED` → warmer `#8B5CF6 → #6D28D9`; numbered panel header pattern `[ NN — TITLE ]` via shared `<PanelHeader>` primitive — 2026-04-28b
+- Inline styles preserved over Tailwind utilities for Studio Panel sections to maintain fidelity with `dir-a.jsx` Claude Design handoff (tradeoff: hover states queued as follow-up) — 2026-04-28b
+- FAQ uses native `<details>` accordion (zero JS); `+ → ×` rotation via CSS — 2026-04-28b
+- `Feature.screenshot` tightened from optional to required in `site/src/lib/types.ts` — 2026-04-28b
 - LemonSqueezy 100% discount codes recommended over manual license key generation for free licenses — flows through full webhook pipeline automatically — 2026-04-12
 - macOS universal binary via `--target universal-apple-darwin` — single DMG for Intel + Apple Silicon — 2026-04-04
 - Resend for email, drip automation via pg_cron + Edge Function (not third-party) — 2026-03-25
@@ -41,3 +47,4 @@
 - Add test infrastructure (desktop has none)
 - Create `device_trials` Supabase migration
 - Set up email drip sequence for trial users
+- Landing-site deferred polish from PR #3: VideoDeck scrub-bar keyboard access, MiniLibrary filter `aria-pressed`+`:focus-visible`, FAQ inline-style scoping, ghost-button hover states, drop unused constants in `lib/constants.ts`, eyeball Hero h1 at tablet widths
