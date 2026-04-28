@@ -63,7 +63,7 @@ export default function VideoDeck() {
             <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
               <TapeReel spinning={playing}/>
               <div>
-                <div style={{ fontSize: 11, fontFamily: "var(--mono)", color: "#FBBF24", letterSpacing: 1.5 }}>
+                <div style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: "#FBBF24", letterSpacing: 1.5 }}>
                   ▶ DEMO_REEL_1.3.0
                 </div>
                 <div style={{ fontSize: 9, color: "#52525B", letterSpacing: 1.5, marginTop: 2 }}>
@@ -73,7 +73,7 @@ export default function VideoDeck() {
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
               <div style={{
-                fontFamily: "var(--mono)", fontSize: 22,
+                fontFamily: "var(--font-mono)", fontSize: 22,
                 color: playing ? "#34D399" : "#52525B",
                 letterSpacing: 2,
                 textShadow: playing ? "0 0 8px rgba(52,211,153,.5)" : "none",
@@ -131,7 +131,7 @@ export default function VideoDeck() {
                 </div>
                 <div style={{
                   position: "absolute", bottom: 24,
-                  fontFamily: "var(--mono)", fontSize: 11, letterSpacing: 3,
+                  fontFamily: "var(--font-mono)", fontSize: 11, letterSpacing: 3,
                   color: "#A78BFA", textTransform: "uppercase",
                 }}>▸ Play Demo · 2 min 14s</div>
               </button>
@@ -147,7 +147,7 @@ export default function VideoDeck() {
             {/* Corner labels */}
             <div style={{
               position: "absolute", top: 12, left: 12,
-              fontFamily: "var(--mono)", fontSize: 10, letterSpacing: 2,
+              fontFamily: "var(--font-mono)", fontSize: 10, letterSpacing: 2,
               color: playing ? "#F87171" : "#52525B", display: "flex", gap: 6, alignItems: "center",
               background: "rgba(0,0,0,.4)", padding: "3px 8px", borderRadius: 3,
             }}>
@@ -161,7 +161,7 @@ export default function VideoDeck() {
             </div>
             <div style={{
               position: "absolute", top: 12, right: 12,
-              fontFamily: "var(--mono)", fontSize: 10, letterSpacing: 2, color: "#52525B",
+              fontFamily: "var(--font-mono)", fontSize: 10, letterSpacing: 2, color: "#52525B",
               background: "rgba(0,0,0,.4)", padding: "3px 8px", borderRadius: 3,
             }}>SC · 1280</div>
           </div>
@@ -216,7 +216,7 @@ export default function VideoDeck() {
 
             {/* Caption pill */}
             <div style={{
-              fontFamily: "var(--mono)", fontSize: 10, letterSpacing: 1.5,
+              fontFamily: "var(--font-mono)", fontSize: 10, letterSpacing: 1.5,
               color: "#A78BFA", border: "1px solid rgba(167,139,250,.25)",
               padding: "6px 10px", borderRadius: 4,
               background: "rgba(167,139,250,.06)",
@@ -302,7 +302,7 @@ function TransportBtn({
         : "linear-gradient(180deg, #1A1A22, #0E0E13)",
       border: "1px solid " + (active ? "#A78BFA" : "#2A2A35"),
       color: active ? "#fff" : "#A1A1AA",
-      fontSize: 11, fontFamily: "var(--mono)",
+      fontSize: 11, fontFamily: "var(--font-mono)",
       boxShadow: active
         ? "0 0 10px rgba(167,139,250,.4), inset 0 1px 0 rgba(255,255,255,.2)"
         : "inset 0 1px 0 rgba(255,255,255,.04), 0 1px 2px rgba(0,0,0,.4)",
