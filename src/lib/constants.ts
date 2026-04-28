@@ -54,6 +54,7 @@ export const SORT_OPTIONS = [
 
 export type TableColumnKey =
   | 'name'
+  | 'waveform'
   | 'status'
   | 'rating'
   | 'bpm'
@@ -79,7 +80,8 @@ export interface TableColumnDef {
 }
 
 export const TABLE_COLUMNS: TableColumnDef[] = [
-  { key: 'name', label: 'Name', defaultVisible: true, sortable: true, width: '28%' },
+  { key: 'name', label: 'Name', defaultVisible: true, sortable: true, width: '24%' },
+  { key: 'waveform', label: 'Waveform', defaultVisible: true, sortable: false, width: '120px' },
   { key: 'status', label: 'Status', defaultVisible: true, sortable: true, width: '90px', center: true },
   { key: 'rating', label: 'Rating', defaultVisible: true, sortable: true, width: '100px', center: true },
   { key: 'bpm', label: 'BPM', defaultVisible: true, sortable: true, width: '65px', center: true },

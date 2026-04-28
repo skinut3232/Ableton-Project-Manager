@@ -45,20 +45,30 @@ export function LibrarySidebar() {
     return { total, byStatus };
   }, [projects]);
 
-  const toggleStatus = (s: ProjectStatus) => {
-    if (statusFilters.includes(s)) {
-      setStatusFilters(statusFilters.filter((x) => x !== s));
+  // Single-select: clicking sets the filter to just this one; clicking the
+  // same one again clears it. "All projects" clears Status entirely.
+  const selectStatus = (s: ProjectStatus) => {
+    if (statusFilters.length === 1 && statusFilters[0] === s) {
+      setStatusFilters([]);
     } else {
-      setStatusFilters([...statusFilters, s]);
+      setStatusFilters([s]);
     }
   };
 
-  const toggleGenre = (g: string) => {
-    if (genreFilters.includes(g)) {
-      setGenreFilters(genreFilters.filter((x) => x !== g));
+  const selectGenre = (g: string) => {
+    if (genreFilters.length === 1 && genreFilters[0] === g) {
+      setGenreFilters([]);
     } else {
-      setGenreFilters([...genreFilters, g]);
+      setGenreFilters([g]);
     }
+  };
+
+  // Smart filters: only one can be active at a time. Clicking another flips
+  // the previous one off and the new one on; clicking the active one clears.
+  const selectSmartFilter = (key: string) => {
+    const active = smartFilters.find((f) => f.active);
+    if (active && active.key !== key) toggleSmartFilter(active.key);
+    toggleSmartFilter(key);
   };
 
   return (
@@ -76,8 +86,8 @@ export function LibrarySidebar() {
         {PROJECT_STATUSES.map((s) => (
           <SidebarItem
             key={s}
-            active={statusFilters.includes(s)}
-            onClick={() => toggleStatus(s)}
+            active={statusFilters.length === 1 && statusFilters[0] === s}
+            onClick={() => selectStatus(s)}
             count={counts.byStatus.get(s) ?? 0}
           >
             <Dot className={STATUS_DOTS[s]} />
@@ -92,7 +102,7 @@ export function LibrarySidebar() {
           <SidebarItem
             key={sf.key}
             active={sf.active}
-            onClick={() => toggleSmartFilter(sf.key)}
+            onClick={() => selectSmartFilter(sf.key)}
             icon={smartFilterIcon(sf.key)}
           >
             {sf.label}
@@ -106,8 +116,8 @@ export function LibrarySidebar() {
           {allGenres.map((g) => (
             <SidebarItem
               key={g}
-              active={genreFilters.includes(g)}
-              onClick={() => toggleGenre(g)}
+              active={genreFilters.length === 1 && genreFilters[0] === g}
+              onClick={() => selectGenre(g)}
             >
               {g}
             </SidebarItem>
