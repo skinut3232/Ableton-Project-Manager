@@ -83,7 +83,7 @@ export default function Nav({ onCtaClick }: NavProps) {
               textTransform: "uppercase",
             }}
           >
-            v1.3.0
+            v2.0.0
           </span>
           <button
             onClick={onCtaClick}

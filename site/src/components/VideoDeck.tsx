@@ -69,7 +69,7 @@ export default function VideoDeck() {
               <TapeReel spinning={playing}/>
               <div>
                 <div style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: "#FBBF24", letterSpacing: 1.5 }}>
-                  ▶ DEMO_REEL_1.3.0
+                  ▶ DEMO_REEL_2.0.0
                 </div>
                 <div style={{ fontSize: 9, color: "#52525B", letterSpacing: 1.5, marginTop: 2 }}>
                   CH · 01 · STEREO · 48kHz
@@ -254,7 +254,7 @@ export default function VideoDeck() {
               color: "#52525B",
             }}
           >
-            v1.3.0 · APR 2026
+            v2.0.0 · APR 2026
           </div>
         </div>
       </div>

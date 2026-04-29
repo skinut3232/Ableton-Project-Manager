@@ -34,7 +34,7 @@ export default function Footer() {
             set
             <span style={{ color: "#C4B5FD", fontWeight: 700 }}>crate</span>
           </a>
-          <div>v1.3.0 · macOS · Windows · Made by a producer, for producers.</div>
+          <div>v2.0.0 · macOS · Windows · Made by a producer, for producers.</div>
           <div className="flex" style={{ gap: 18 }}>
             <a href="/privacy" className="hover:text-white transition-colors">
               Privacy
